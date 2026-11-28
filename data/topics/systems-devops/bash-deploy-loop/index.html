@@ -1,0 +1,10 @@
+<h2>Rolling Service Restarts</h2>
+<div class="codeblock" data-lang="bash"><pre><code>deploy() {
+  local host="$1"
+  echo "-&gt; restarting app on $host"
+  ssh "$host" "sudo systemctl restart app"
+}
+
+for h in web-01 web-02; do
+  deploy "$h"
+done</code></pre></div>

@@ -1,0 +1,12 @@
+<h2>Exhaustive Domain Modeling</h2>
+<p>Combining <code>sealed</code> interfaces with pattern matching lets the compiler verify every possible subtype is handled.</p>
+<div class="codeblock" data-lang="java"><pre><code>public sealed interface PaymentResult permits Approved, Declined {}
+public record Approved(String txId) implements PaymentResult {}
+public record Declined(String reason) implements PaymentResult {}
+
+String format(PaymentResult res) {
+    return switch (res) {
+        case Approved a -&gt; "Paid: " + a.txId();
+        case Declined d -&gt; "Failed: " + d.reason();
+    };
+}</code></pre></div>

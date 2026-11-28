@@ -1,3 +1,5 @@
+import topics from "../topics/rust/tree.js";
+
 export default {
   id: "rust",
   name: "Rust",
@@ -19,22 +21,5 @@ export default {
       shape: "torus"
     }
   },
-  topics: [
-    {
-      id: "rust-borrowing",
-      title: "Ownership & Immutable Borrowing",
-      difficulty: "Core",
-      minutes: 4,
-      tags: ["ownership", "borrow-checker", "references"],
-      description: "Reading heap collections safely without transferring ownership or incurring runtime GC overhead.",
-      content: `
-        <h2>Shared References (&amp;T)</h2>
-        <p>Borrowing a vector via <code>&amp;owned</code> lets loops inspect every element while keeping ownership intact for subsequent operations.</p>
-        <div class="codeblock" data-lang="rust"><pre><code>for h in &amp;owned {             // borrow: read without moving
-    println!("deploying to {h}");
-}
-println!("{} hosts total", owned.len());</code></pre></div>
-      `
-    }
-  ]
+  topics
 };

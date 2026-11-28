@@ -1,0 +1,54 @@
+# Adding topics
+
+Each language has a manifest at `data/topics/<language-id>/tree.js` and one HTML fragment per topic. The shell fetches that fragment into the middle of the page, so the URL stays `#/<topic-id>` and the theme/sidebar stay untouched.
+
+Serve the folder over HTTP (for example `python3 -m http.server`); browsers block `fetch()` on `file://`.
+
+## Add a topic
+
+1. Create `data/topics/<language-id>/<topic-slug>/index.html`. Put only the article body (`<h2>`, `<p>`, `.codeblock`, etc.).
+2. Add a node to that language's `tree.js`:
+
+```js
+{
+  id: "unique-topic-id",
+  title: "Topic title",
+  difficulty: "Beginner",
+  minutes: 3,
+  tags: ["tag"],
+  description: "One-line summary.",
+  page: "<topic-slug>/index.html",
+  children: []
+}
+```
+
+3. Reload. The sidebar, search, breadcrumbs, pager, and TOC update automatically.
+
+## Nesting
+
+Nest by adding `children` and mirroring the folders:
+
+```text
+data/topics/java/
+├── tree.js
+└── oop/
+    ├── index.html
+    ├── encapsulation/
+    │   ├── index.html
+    │   └── records/
+    │       └── index.html
+    └── polymorphism/
+        └── index.html
+```
+
+A child's `page` is relative to `data/topics/<language-id>/`.
+
+## Languages
+
+- `java` → `data/topics/java/tree.js`
+- `python` → `data/topics/python/tree.js`
+- `rust` → `data/topics/rust/tree.js`
+- `javascript` → `data/topics/javascript/tree.js`
+- `systems-devops` → `data/topics/systems-devops/tree.js`
+
+The theme stays in `data/languages/<language>.js`. Adding a topic does not touch the theme or `app.js`.

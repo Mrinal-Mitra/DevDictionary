@@ -105,6 +105,31 @@
   color: var(--muted);
 }
 
+.article-state {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.article-state.error {
+  color: #f87171;
+}
+
+.retry {
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.retry:hover {
+  border-color: var(--t-accent);
+}
+
 .article h2 {
   margin: 34px 0 12px;
   font-size: 1.25rem;

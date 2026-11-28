@@ -1,0 +1,6 @@
+<h2>Filtering Worker Nodes</h2>
+<div class="codeblock" data-lang="javascript"><pre><code>const data = await res.json();
+const workers = data.nodes
+  .filter(n =&gt; n.role === "worker")
+  .map(n =&gt; n.hostname);
+console.log(workers.join(", "));</code></pre></div>

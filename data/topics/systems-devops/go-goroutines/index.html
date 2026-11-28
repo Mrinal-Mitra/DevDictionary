@@ -1,0 +1,10 @@
+<h2>Spawning Background Health Checks</h2>
+<div class="codeblock" data-lang="go"><pre><code>func (s Server) URL() string {
+	return fmt.Sprintf("http://%s:%d", s.Host, s.Port)
+}
+
+func main() {
+	srv := Server{Host: "api.acme.io", Port: 8443}
+	go healthCheck(srv)        // goroutine: a cheap thread
+	fmt.Println(srv.URL())     // http://api.acme.io:8443
+}</code></pre></div>

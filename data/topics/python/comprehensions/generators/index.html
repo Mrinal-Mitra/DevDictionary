@@ -1,0 +1,7 @@
+<h2>Constant-Memory Streaming</h2>
+<p>Replacing square brackets with parentheses turns an eager list into a lazy iterator.</p>
+<div class="codeblock" data-lang="python"><pre><code>def stream_errors(path):
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            if "ERROR" in line:
+                yield line.strip()</code></pre></div>

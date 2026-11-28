@@ -7,6 +7,8 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 const canvas3d = initCanvas3D();
 const state = { id: null, activeLang: null };
+const TOPICS_BASE = new URL("../../data/topics/", import.meta.url);
+let renderToken = 0;
 
 // Flatten recursive topic trees into an ordered index for routing, search, and Next/Prev pagination
 const FLAT_TOPICS = [];
@@ -156,9 +158,28 @@ function pgCard(dir, t) {
   return `<a class="pg ${dir}" href="#/${t.id}"><span>${dir === "prev" ? "← Previous" : "Next →"}</span><strong>${t.title}</strong><em>${t.lang.name} · ${t.difficulty}</em></a>`;
 }
 
-function renderTopic(id, scroll) {
+function decorateArticle(t) {
+  $("#article").querySelectorAll(".codeblock").forEach(b => {
+    const code = b.querySelector("code");
+    code.innerHTML = highlightCode(code.textContent, (b.dataset.lang || t.lang.id).toLowerCase());
+    const btn = document.createElement("button");
+    btn.className = "cpy";
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.onclick = () => {
+      copyText(code.textContent);
+      btn.textContent = "Copied ✓";
+      btn.classList.add("ok");
+      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
+    };
+    b.appendChild(btn);
+  });
+}
+
+async function renderTopic(id, scroll) {
   const t = TOPIC_MAP.get(id);
   if (!t) return;
+  const token = ++renderToken;
   state.id = id;
   document.title = `${t.title} · DevDictionary`;
 
@@ -183,22 +204,9 @@ function renderTopic(id, scroll) {
   `;
 
   const art = $("#article");
-  art.innerHTML = t.content;
-  art.querySelectorAll(".codeblock").forEach(b => {
-    const code = b.querySelector("code");
-    code.innerHTML = highlightCode(code.textContent, (b.dataset.lang || t.lang.id).toLowerCase());
-    const btn = document.createElement("button");
-    btn.className = "cpy";
-    btn.type = "button";
-    btn.textContent = "Copy";
-    btn.onclick = () => {
-      copyText(code.textContent);
-      btn.textContent = "Copied ✓";
-      btn.classList.add("ok");
-      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1400);
-    };
-    b.appendChild(btn);
-  });
+  art.setAttribute("aria-busy", "true");
+  art.innerHTML = `<p class="article-state" role="status">Loading ${t.title}…</p>`;
+  buildToc();
 
   // Render clickable cards for immediate sub-modules if this topic has children
   const subBox = $("#subModules");
@@ -217,8 +225,6 @@ function renderTopic(id, scroll) {
   } else {
     subBox.innerHTML = "";
   }
-
-  buildToc();
 
   const idx = FLAT_TOPICS.indexOf(t);
   $("#pager").innerHTML = pgCard("prev", FLAT_TOPICS[idx - 1]) + pgCard("next", FLAT_TOPICS[idx + 1]);
@@ -241,6 +247,28 @@ function renderTopic(id, scroll) {
   page.classList.add("enter");
   document.body.classList.remove("drawer");
   if (scroll) window.scrollTo(0, 0);
+
+  try {
+    const res = await fetch(new URL(`${t.lang.id}/${t.page}`, TOPICS_BASE));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    if (token !== renderToken) return;
+    art.innerHTML = html;
+    art.removeAttribute("aria-busy");
+    decorateArticle(t);
+    buildToc();
+  } catch (err) {
+    if (token !== renderToken) return;
+    art.removeAttribute("aria-busy");
+    art.innerHTML = `<p class="article-state error" role="alert">Could not load this topic. Check that <code>data/topics/${t.lang.id}/${t.page}</code> exists.</p>`;
+    const retry = document.createElement("button");
+    retry.className = "retry";
+    retry.type = "button";
+    retry.textContent = "Try again";
+    retry.onclick = () => renderTopic(t.id, false);
+    art.appendChild(retry);
+    buildToc();
+  }
 }
 
 function route(initial) {
