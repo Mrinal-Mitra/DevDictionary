@@ -204,13 +204,17 @@ Create the overview fragment with `<h2>` and `<p>` elements.
 
 Add a module such as `data/languages/go.js`:
 
+Use `mono` for the full language name shown as the background watermark, and
+set `badge` to the first letter of the language name for its tree/search label.
+
 ```js
 import topics from "../topics/go/tree.js";
 
 export default {
   id: "go",
   name: "Go",
-  mono: "GO",
+  mono: "Go",
+  badge: "G",
   theme: {
     accent: "#06b6d4",
     dark: {
@@ -233,6 +237,13 @@ export default {
 ```
 
 Supported 3D `shape` values include `sphere`, `cube`, `helix`, `torus`, `cone`, `cylinder`, `pyramid`, `mobius`, `trefoil`, `spiral`, `network`, `tetrahedron`, `octahedron`, `icosahedron`, `star`, and `wave`.
+
+If a section has only its overview page, add this note until more lessons are
+available:
+
+```html
+<p><strong>More detailed lessons are coming soon.</strong></p>
+```
 
 ### Step 3: Register the language
 

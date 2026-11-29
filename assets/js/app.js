@@ -21,6 +21,7 @@ function flattenTree(nodes, lang, ancestors = []) {
       ...node,
       lang,
       ancestors,
+      badge: lang.badge || lang.mono,
       accent: node.accent || lang.theme.accent,
       mono: node.mono || lang.mono,
     };
@@ -484,7 +485,7 @@ function paintPal(q) {
       const path = [t.lang.name, ...t.ancestors.map((a) => a.title)].join(
         " › ",
       );
-      return `<button class="pal-row ${i === palIdx ? "sel" : ""}" data-i="${i}"><span class="mono" style="background:${t.accent}22;color:${t.accent};border:1px solid ${t.accent}55">${t.mono}</span><span class="pr-mid"><span class="pr-t">${title}</span><span class="pr-c">${path} · ${t.difficulty}</span></span></button>`;
+      return `<button class="pal-row ${i === palIdx ? "sel" : ""}" data-i="${i}"><span class="mono" style="background:${t.accent}22;color:${t.accent};border:1px solid ${t.accent}55">${t.badge}</span><span class="pr-mid"><span class="pr-t">${title}</span><span class="pr-c">${path} · ${t.difficulty}</span></span></button>`;
     })
     .join("");
 }

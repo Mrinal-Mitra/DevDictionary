@@ -3,7 +3,8 @@ import topics from "../topics/python/tree.js";
 export default {
   id: "python",
   name: "Python",
-  mono: "PY",
+  mono: "Python",
+  badge: "P",
   theme: {
     accent: "#10b981",
     dark: {
