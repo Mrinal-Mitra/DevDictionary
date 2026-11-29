@@ -1,6 +1,6 @@
 # Adding topics
 
-Each language has a manifest at `data/topics/<language-id>/tree.js` and one HTML fragment per topic. The shell fetches that fragment into the middle of the page, so the URL stays `#/<topic-id>` and the theme/sidebar stay untouched.
+Each standalone technology section has a manifest at `data/topics/<technology-id>/tree.js` and an HTML fragment per lesson. The shell fetches that fragment into the middle of the page, so the URL stays `#/<topic-id>` and the theme/sidebar stay untouched.
 
 Serve the folder over HTTP (for example `python3 -m http.server`); browsers block `fetch()` on `file://`. The landing page is `index.html`; the dictionary shell lives at `dictionary.html`.
 
@@ -43,12 +43,23 @@ data/topics/java/
 
 A child's `page` is relative to `data/topics/<language-id>/`.
 
-## Languages
+## Technology sections
 
 - `java` → `data/topics/java/tree.js`
+- `spring-boot` → `data/topics/spring-boot/tree.js`
+- `docker` → `data/topics/docker/tree.js`
+- `aws` → `data/topics/aws/tree.js`
+- `redis` → `data/topics/redis/tree.js`
+- `postgresql` → `data/topics/postgresql/tree.js`
+- `dsa` → `data/topics/dsa/tree.js`
+- `maven` → `data/topics/maven/tree.js`
+- `design-patterns` → `data/topics/design-patterns/tree.js`
+- `system-design` → `data/topics/system-design/tree.js`
+- `pit` → `data/topics/pit/tree.js`
+- `junit` → `data/topics/junit/tree.js`
+- `terraform` → `data/topics/terraform/tree.js`
+- `kubernetes` → `data/topics/kubernetes/tree.js`
+- `kafka` → `data/topics/kafka/tree.js`
 - `python` → `data/topics/python/tree.js`
-- `rust` → `data/topics/rust/tree.js`
-- `javascript` → `data/topics/javascript/tree.js`
-- `systems-devops` → `data/topics/systems-devops/tree.js`
 
-The theme stays in `data/languages/<language>.js`. Adding a topic does not touch the theme or `app.js`.
+Each technology has its own expandable sidebar section and color theme. Existing Java and Python lessons remain nested under their respective sections.

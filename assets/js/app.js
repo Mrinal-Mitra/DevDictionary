@@ -35,9 +35,26 @@ LANGUAGES.forEach(lang => flattenTree(lang.topics, lang));
 
 /* ---------- Per-Language & Theme Engine ---------- */
 function syncVisualTheme(lang = state.activeLang) {
-  if (!lang) return;
-  state.activeLang = lang;
   const mode = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  if (!lang) {
+    const root = document.documentElement;
+    root.style.setProperty("--t-accent", "#6366f1");
+    root.style.setProperty("--t-accent-soft", "rgba(99, 102, 241, 0.16)");
+    root.style.setProperty("--lang-bg", mode === "light" ? "#f8fafc" : "#08090c");
+    root.style.setProperty("--lang-tint", "none");
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.content = mode === "light" ? "#f8fafc" : "#08090c";
+
+    canvas3d.setScene({
+      isLight: mode === "light",
+      particles: ["99,102,241", "34,211,238", "167,139,250"],
+      lineColor: "122,140,255",
+      shape: "sphere"
+    });
+    return;
+  }
+  state.activeLang = lang;
   const palette = lang.theme[mode] || lang.theme.dark;
 
   const root = document.documentElement;
@@ -75,13 +92,13 @@ function renderBranch(nodes, isNested = false) {
       const hasKids = Array.isArray(node.children) && node.children.length > 0;
       const entry = TOPIC_MAP.get(node.id);
       return `
-        <li class="tree-node" data-node-id="${node.id}">
+        <li class="tree-node ${hasKids ? "collapsed" : ""}" data-node-id="${node.id}">
           <div class="tree-row">
             ${hasKids
               ? `<button class="tree-toggle" type="button" aria-label="Expand or collapse">▾</button>`
               : `<span class="tree-spacer"></span>`}
             <a class="nav-item" data-id="${node.id}" href="#/${node.id}">
-              <span class="nv-t">${node.title}</span>
+              <span class="nv-t">${node.navTitle || node.title}</span>
             </a>
           </div>
           ${hasKids ? renderBranch(node.children, true) : ""}
@@ -93,10 +110,10 @@ function renderBranch(nodes, isNested = false) {
 function buildSidebar() {
   $("#cnt").textContent = `${FLAT_TOPICS.length} entries`;
   $("#topicList").innerHTML = LANGUAGES.map(lang => `
-    <section class="lang-group" data-lang="${lang.id}">
+    <section class="lang-group collapsed" data-lang="${lang.id}">
       <button class="lang-header" type="button">
         <span class="lang-header-left">
-          <span class="mono" style="background:${lang.theme.accent}22;color:${lang.theme.accent};border:1px solid ${lang.theme.accent}55">${lang.mono}</span>
+          <span class="mono" style="background:${lang.theme.accent}22;color:${lang.theme.accent};border:1px solid ${lang.theme.accent}55">${lang.badge || lang.mono}</span>
           <span>${lang.name}</span>
         </span>
         <span class="lang-chevron">▾</span>
@@ -176,7 +193,7 @@ function decorateArticle(t) {
   });
 }
 
-async function renderTopic(id, scroll) {
+async function renderTopic(id, scroll, expandTree = true) {
   const t = TOPIC_MAP.get(id);
   if (!t) return;
   const token = ++renderToken;
@@ -191,8 +208,9 @@ async function renderTopic(id, scroll) {
   const crumbs = [
     `<span>${t.lang.name}</span>`,
     ...t.ancestors.map(a => `<a href="#/${a.id}">${a.title}</a>`),
-    `<strong>${t.title}</strong>`
+    `<strong>${t.navTitle || t.title}</strong>`
   ];
+  $("#breadcrumbs").hidden = false;
   $("#breadcrumbs").innerHTML = crumbs.join(` <span>/</span> `);
 
   $("#topicTitle").textContent = t.title;
@@ -227,12 +245,13 @@ async function renderTopic(id, scroll) {
   }
 
   const idx = FLAT_TOPICS.indexOf(t);
+  $("#pager").hidden = false;
   $("#pager").innerHTML = pgCard("prev", FLAT_TOPICS[idx - 1]) + pgCard("next", FLAT_TOPICS[idx + 1]);
 
   // Highlight active item & auto-expand ancestor branches
   $$(".nav-item").forEach(a => a.classList.toggle("on", a.dataset.id === id));
   const act = document.querySelector(`.nav-item[data-id="${id}"]`);
-  if (act) {
+  if (act && expandTree) {
     let parent = act.closest(".tree-node, .lang-group");
     while (parent) {
       parent.classList.remove("collapsed");
@@ -246,7 +265,7 @@ async function renderTopic(id, scroll) {
   void page.offsetWidth;
   page.classList.add("enter");
   document.body.classList.remove("drawer");
-  if (scroll) window.scrollTo(0, 0);
+  if (scroll) $("#stage").scrollTo(0, 0);
 
   try {
     const res = await fetch(new URL(`${t.lang.id}/${t.page}`, TOPICS_BASE));
@@ -271,13 +290,78 @@ async function renderTopic(id, scroll) {
   }
 }
 
+function renderLanding(scroll) {
+  ++renderToken;
+  state.id = null;
+  state.activeLang = null;
+  syncVisualTheme();
+  document.title = "DevDictionary · Learning Library";
+  $("#wmark").textContent = "LEARN";
+  $("#breadcrumbs").hidden = true;
+  $("#metaRow").innerHTML = "";
+  $("#topicTitle").textContent = "Explore the learning library";
+  $("#lede").textContent = "Choose a topic to start learning. Each path begins with a concise overview and grows into deeper lessons.";
+
+  $("#article").removeAttribute("aria-busy");
+  $("#article").innerHTML = `
+    <div class="landing-grid">
+      ${LANGUAGES.map(lang => {
+        const topic = lang.topics[0];
+        return `
+          <a class="landing-card" href="#/${topic.id}" style="--topic-accent:${lang.theme.accent}">
+            <span class="mono">${lang.badge || lang.mono}</span>
+            <strong>${lang.name}</strong>
+            <span class="landing-card-description">${topic.description}</span>
+            <span class="landing-card-link">Explore topic <span aria-hidden="true">→</span></span>
+          </a>
+        `;
+      }).join("")}
+    </div>
+  `;
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $$(".landing-card").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        card.style.setProperty("--rotate-y", `${x * 9}deg`);
+        card.style.setProperty("--rotate-x", `${-y * 9}deg`);
+        card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+        card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rotate-x", "0deg");
+        card.style.setProperty("--rotate-y", "0deg");
+      });
+    });
+  }
+  buildToc();
+  $("#subModules").innerHTML = "";
+  $("#pager").hidden = true;
+  $("#pager").innerHTML = "";
+  $$(".nav-item").forEach(item => item.classList.remove("on"));
+  $$(".lang-group, .tree-node").forEach(item => item.classList.add("collapsed"));
+
+  const page = $("#page");
+  page.classList.remove("enter");
+  void page.offsetWidth;
+  page.classList.add("enter");
+  document.body.classList.remove("drawer");
+  if (scroll) $("#stage").scrollTo(0, 0);
+}
+
 function route(initial) {
   const id = location.hash.replace(/^#\/?/, "");
+  if (!id) {
+    renderLanding(!initial);
+    return;
+  }
   if (!TOPIC_MAP.has(id)) {
     location.replace("#/" + FLAT_TOPICS[0].id);
     return;
   }
-  renderTopic(id, !initial);
+  renderTopic(id, !initial, true);
 }
 window.addEventListener("hashchange", () => route(false));
 
@@ -365,14 +449,14 @@ $("#menuBtn").addEventListener("click", () => document.body.classList.toggle("dr
 $("#overlay").addEventListener("click", () => document.body.classList.remove("drawer"));
 
 let ticking = false;
-addEventListener("scroll", () => {
+$("#stage").addEventListener("scroll", () => {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
-    const h = document.documentElement;
-    const max = h.scrollHeight - h.clientHeight;
-    $("#progress").style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    const stage = $("#stage");
+    const max = stage.scrollHeight - stage.clientHeight;
+    $("#progress").style.width = (max > 0 ? (stage.scrollTop / max) * 100 : 0) + "%";
     if (tocH.length) {
       let idx = 0;
       for (let i = 0; i < tocH.length; i++) if (tocH[i].getBoundingClientRect().top <= 130) idx = i;
@@ -384,5 +468,6 @@ addEventListener("scroll", () => {
 /* ---------- Boot ---------- */
 buildSidebar();
 route(true);
-$("#year").textContent = new Date().getFullYear();
+const year = new Date().getFullYear();
+$("#footerYear").textContent = year;
 $("#searchKbd").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";

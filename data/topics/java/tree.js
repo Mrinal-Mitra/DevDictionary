@@ -1,5 +1,15 @@
 export default [
   {
+    id: "java-overview",
+    title: "Java",
+    navTitle: "Overview",
+    difficulty: "Core",
+    minutes: 3,
+    tags: ["JVM", "OOP", "language"],
+    description: "A short introduction to Java, its JVM runtime, and the core ideas behind the language.",
+    page: "overview/index.html"
+  },
+  {
     id: "java-oop",
     title: "Object-Oriented Programming",
     difficulty: "Core",

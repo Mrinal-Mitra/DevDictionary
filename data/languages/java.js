@@ -4,6 +4,7 @@ export default {
   id: "java",
   name: "Java",
   mono: "Java",
+  badge: "JVM",
   theme: {
     accent: "#f97316",
     dark: {
