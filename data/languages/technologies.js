@@ -1,3 +1,4 @@
+import javaTopics from "../topics/java/tree.js";
 import springBootTopics from "../topics/spring-boot/tree.js";
 import dockerTopics from "../topics/docker/tree.js";
 import awsTopics from "../topics/aws/tree.js";
@@ -40,23 +41,43 @@ function makeTheme(accent, shape) {
   };
 }
 
-function technology(id, name, mono, accent, shape, topics) {
-  return { id, name, mono, theme: makeTheme(accent, shape), topics };
+function technology(id, name, mono, accent, shape, topics, { badge, theme = makeTheme(accent, shape) } = {}) {
+  return { id, name, mono, ...(badge ? { badge } : {}), theme, topics };
 }
 
 export const TECHNOLOGIES = [
-  technology("spring-boot", "Spring Boot", "SB", "#6db33f", "sphere", springBootTopics),
-  technology("docker", "Docker", "DOCKER", "#2496ed", "cube", dockerTopics),
-  technology("aws", "AWS", "AWS", "#ff9900", "sphere", awsTopics),
+  technology("java", "Java", "Java", "#f97316", "cylinder", javaTopics, {
+    badge: "J",
+    theme: {
+      accent: "#f97316",
+      dark: {
+        bg: "#0c0805",
+        bgTint: "radial-gradient(circle at 78% 28%, rgba(249, 115, 22, 0.14), transparent 55%)",
+        particles: ["249,115,22", "251,146,60", "234,88,12"],
+        lineColor: "249,115,22",
+        shape: "cylinder"
+      },
+      light: {
+        bg: "#fdf8f4",
+        bgTint: "radial-gradient(circle at 78% 28%, rgba(234, 88, 12, 0.12), transparent 55%)",
+        particles: ["194,65,12", "234,88,12", "154,52,18"],
+        lineColor: "194,65,12",
+        shape: "cylinder"
+      }
+    }
+  }),
+  technology("spring-boot", "Spring Boot", "Spring Boot", "#6db33f", "sphere", springBootTopics),
+  technology("docker", "Docker", "DOCKER", "#2496ed", "cone", dockerTopics),
+  technology("aws", "AWS", "AWS", "#ff9900", "network", awsTopics),
   technology("redis", "Redis", "REDIS", "#dc382d", "torus", redisTopics),
-  technology("postgresql", "PostgreSQL", "PG", "#4169e1", "cube", postgresqlTopics),
+  technology("postgresql", "PostgreSQL", "PG", "#4169e1", "wave", postgresqlTopics),
   technology("dsa", "DSA", "DSA", "#8b5cf6", "helix", dsaTopics),
-  technology("maven", "Maven", "MVN", "#c71a36", "cube", mavenTopics),
-  technology("design-patterns", "Design Patterns", "DP", "#ec4899", "sphere", designPatternsTopics),
-  technology("system-design", "System Design", "SYS", "#14b8a6", "helix", systemDesignTopics),
-  technology("pit", "PIT", "PIT", "#eab308", "sphere", pitTopics),
-  technology("junit", "JUnit", "JUNIT", "#25a162", "cube", junitTopics),
-  technology("terraform", "Terraform", "TF", "#7b42bc", "torus", terraformTopics),
-  technology("kubernetes", "Kubernetes", "K8S", "#326ce5", "cube", kubernetesTopics),
-  technology("kafka", "Kafka", "KAFKA", "#f4f4f0", "torus", kafkaTopics)
+  technology("maven", "Maven", "MVN", "#c71a36", "pyramid", mavenTopics),
+  technology("design-patterns", "Design Patterns", "DP", "#ec4899", "mobius", designPatternsTopics),
+  technology("system-design", "System Design", "SYS", "#14b8a6", "trefoil", systemDesignTopics),
+  technology("pit", "PIT", "PIT", "#eab308", "tetrahedron", pitTopics),
+  technology("junit", "JUnit", "JUNIT", "#25a162", "octahedron", junitTopics),
+  technology("terraform", "Terraform", "TF", "#7b42bc", "icosahedron", terraformTopics),
+  technology("kubernetes", "Kubernetes", "K8S", "#326ce5", "star", kubernetesTopics),
+  technology("kafka", "Kafka", "KAFKA", "#f4f4f0", "cube", kafkaTopics)
 ];

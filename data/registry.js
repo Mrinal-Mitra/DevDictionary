@@ -1,11 +1,10 @@
-import java from "./languages/java.js";
 import python from "./languages/python.js";
 import { TECHNOLOGIES } from "./languages/technologies.js";
 
 const technologyById = new Map(TECHNOLOGIES.map(item => [item.id, item]));
 
 export const LANGUAGES = [
-  java,
+  technologyById.get("java"),
   technologyById.get("spring-boot"),
   technologyById.get("docker"),
   technologyById.get("aws"),

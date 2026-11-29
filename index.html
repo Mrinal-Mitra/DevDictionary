@@ -161,8 +161,8 @@ section{padding:clamp(6rem,14vh,10rem) 4vw;position:relative}
 .chip{font:500 .74rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:.7rem 1.25rem;border:1px solid var(--line);border-radius:999px;color:var(--mut);transition:all .35s}
 .chip:hover{color:var(--ink);border-color:rgba(244,244,240,.4)}
 .chip.active{background:var(--c);border-color:transparent;color:#0b0b0c;font-weight:700}
-.pg-title{font:700 clamp(1.9rem,3.4vw,2.7rem)/1.1 var(--syne);letter-spacing:-.01em}
-.pg-desc{color:var(--mut);line-height:1.7;max-width:54ch;margin-top:1.1rem;font-weight:300;font-size:.98rem}
+.pg-title{font:700 clamp(1.9rem,3.4vw,2.7rem)/1.6 var(--grot);letter-spacing:-.01em;padding-bottom:.2em;overflow:visible}
+.pg-desc{color:var(--mut);line-height:2;max-width:54ch;margin-top:2rem;padding-bottom:.15em;font-weight:300;font-size:.98rem;overflow:visible}
 .pg-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0 1.3rem}
 .pg-tags span{font:500 .66rem var(--mono);letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:.45rem .85rem;color:var(--mut)}
 .pg-meta{font:500 .7rem var(--mono);letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
@@ -422,68 +422,52 @@ const mobileViewport = matchMedia('(max-width:1024px)').matches;
 const TOPICS = [
   { id:'java-overview', name:'Java', hex:'#f97316', three:0xf97316, topics:1, level:'Core', tags:['JVM','OOP','Language'],
     desc:'A short introduction to Java, its JVM runtime, and the core ideas behind the language.',
-    url:'dictionary.html#/java-overview',
-    geo:() => new THREE.TorusKnotGeometry(1.7,.5,220,28) },
+    url:'dictionary.html#/java-overview' },
   { id:'spring-boot-overview', name:'Spring Boot', hex:'#6db33f', three:0x6db33f, topics:1, level:'Beginner', tags:['Java','Spring','Services'],
     desc:'A short introduction to Spring Boot and its role in building Java applications.',
-    url:'dictionary.html#/spring-boot-overview',
-    geo:() => new THREE.IcosahedronGeometry(2.3,1) },
+    url:'dictionary.html#/spring-boot-overview' },
   { id:'docker-overview', name:'Docker', hex:'#2496ed', three:0x2496ed, topics:1, level:'Beginner', tags:['Containers','Images','Deployment'],
     desc:'A short introduction to Docker and portable application containers.',
-    url:'dictionary.html#/docker-overview',
-    geo:() => new THREE.OctahedronGeometry(2.5) },
+    url:'dictionary.html#/docker-overview' },
   { id:'aws-overview', name:'AWS', hex:'#ff9900', three:0xff9900, topics:1, level:'Beginner', tags:['Cloud','Compute','Storage'],
     desc:'A short introduction to AWS and its cloud building blocks.',
-    url:'dictionary.html#/aws-overview',
-    geo:() => new THREE.DodecahedronGeometry(2.3) },
+    url:'dictionary.html#/aws-overview' },
   { id:'redis-overview', name:'Redis', hex:'#dc382d', three:0xdc382d, topics:1, level:'Beginner', tags:['Cache','Key-value','Data store'],
     desc:'A short introduction to Redis, its in-memory data structures, and common uses.',
-    url:'dictionary.html#/redis-overview',
-    geo:() => new THREE.TorusGeometry(1.9,.6,20,72) },
+    url:'dictionary.html#/redis-overview' },
   { id:'postgresql-overview', name:'PostgreSQL', hex:'#4169e1', three:0x4169e1, topics:1, level:'Beginner', tags:['SQL','Relational','Database'],
     desc:'A short introduction to PostgreSQL and reliable relational data management.',
-    url:'dictionary.html#/postgresql-overview',
-    geo:() => new THREE.TorusKnotGeometry(1.5,.45,180,24) },
+    url:'dictionary.html#/postgresql-overview' },
   { id:'dsa-overview', name:'DSA', hex:'#8b5cf6', three:0x8b5cf6, topics:1, level:'Beginner', tags:['Algorithms','Data structures','Complexity'],
     desc:'A short introduction to data structures, algorithms, and complexity analysis.',
-    url:'dictionary.html#/dsa-overview',
-    geo:() => new THREE.IcosahedronGeometry(2.1,1) },
+    url:'dictionary.html#/dsa-overview' },
   { id:'maven-overview', name:'Maven', hex:'#c71a36', three:0xc71a36, topics:1, level:'Beginner', tags:['Java','Build','Dependencies'],
     desc:'A short introduction to Maven and its role in building Java projects.',
-    url:'dictionary.html#/maven-overview',
-    geo:() => new THREE.OctahedronGeometry(2.3) },
+    url:'dictionary.html#/maven-overview' },
   { id:'design-patterns-overview', name:'Design Patterns', hex:'#ec4899', three:0xec4899, topics:1, level:'Beginner', tags:['Architecture','Design','Software'],
     desc:'A short introduction to reusable approaches to recurring software design problems.',
-    url:'dictionary.html#/design-patterns-overview',
-    geo:() => new THREE.DodecahedronGeometry(2.1) },
+    url:'dictionary.html#/design-patterns-overview' },
   { id:'system-design-overview', name:'System Design', hex:'#14b8a6', three:0x14b8a6, topics:1, level:'Beginner', tags:['Architecture','Scalability','Reliability'],
     desc:'A short introduction to system design and the trade-offs in building reliable services.',
-    url:'dictionary.html#/system-design-overview',
-    geo:() => new THREE.TorusGeometry(1.9,.55,24,64) },
+    url:'dictionary.html#/system-design-overview' },
   { id:'pit-overview', name:'PIT', hex:'#eab308', three:0xeab308, topics:1, level:'Beginner', tags:['Mutation testing','Java','Quality'],
     desc:'A short introduction to PIT mutation testing and how it evaluates test quality.',
-    url:'dictionary.html#/pit-overview',
-    geo:() => new THREE.TorusKnotGeometry(1.5,.4,160,20) },
+    url:'dictionary.html#/pit-overview' },
   { id:'junit-overview', name:'JUnit', hex:'#25a162', three:0x25a162, topics:1, level:'Beginner', tags:['Java','Testing','JUnit 5'],
     desc:'A short introduction to JUnit and writing automated tests for Java.',
-    url:'dictionary.html#/junit-overview',
-    geo:() => new THREE.IcosahedronGeometry(2.2,1) },
+    url:'dictionary.html#/junit-overview' },
   { id:'terraform-overview', name:'Terraform', hex:'#7b42bc', three:0x7b42bc, topics:1, level:'Beginner', tags:['Infrastructure','Cloud','Automation'],
     desc:'A short introduction to Terraform and declarative infrastructure management.',
-    url:'dictionary.html#/terraform-overview',
-    geo:() => new THREE.OctahedronGeometry(2.4) },
+    url:'dictionary.html#/terraform-overview' },
   { id:'kubernetes-overview', name:'Kubernetes', hex:'#326ce5', three:0x326ce5, topics:1, level:'Beginner', tags:['Containers','Orchestration','Deployment'],
     desc:'A short introduction to Kubernetes and container orchestration.',
-    url:'dictionary.html#/kubernetes-overview',
-    geo:() => new THREE.DodecahedronGeometry(2.2) },
+    url:'dictionary.html#/kubernetes-overview' },
   { id:'kafka-overview', name:'Kafka', hex:'#f4f4f0', three:0xf4f4f0, topics:1, level:'Beginner', tags:['Events','Streaming','Messaging'],
     desc:'A short introduction to Apache Kafka and distributed event streaming.',
-    url:'dictionary.html#/kafka-overview',
-    geo:() => new THREE.TorusGeometry(2,.5,20,72) },
+    url:'dictionary.html#/kafka-overview' },
   { id:'python-overview', name:'Python', hex:'#10b981', three:0x10b981, topics:1, level:'Beginner', tags:['Python','Language','Scripting'],
     desc:'A short introduction to Python, its readable syntax, and common application areas.',
-    url:'dictionary.html#/python-overview',
-    geo:() => new THREE.IcosahedronGeometry(2.3,1) },
+    url:'dictionary.html#/python-overview' },
 ];
 
 const cardIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="10" cy="19" r="1"/></svg>';
@@ -663,18 +647,107 @@ try {
 
 /* ================= PLAYGROUND 3D SCENE ================= */
 let pgRenderer, pgScene, pgCam, pgAccent, pgActive = false;
-const pg = { idx:-1, spin:null, obj:null, mesh:null, wire:null, vx:0, vy:0 };
+const pg = { idx:-1, spin:null, obj:null, vx:0, vy:0 };
 const pgStage = $('#pgStage');
 
-function buildTopicObject(i){
+const topicTextPixelCache = new Map();
+const pgParticleTexture = (() => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Unable to create the playground particle texture');
+  const glow = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, 'rgba(255,255,255,1)');
+  glow.addColorStop(.35, 'rgba(255,255,255,.85)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(canvas);
+})();
+
+function sampleTextPixels(text){
+  if (topicTextPixelCache.has(text)) return topicTextPixelCache.get(text);
+
+  const lines = text.split(/\s+/);
+  const fontSize = 180;
+  const padding = 24;
+  const lineHeight = fontSize * 1.12;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  let context = canvas.getContext('2d', { willReadFrequently:true });
+  if (!context) throw new Error('Unable to sample the playground topic text');
+  context.font = `900 ${fontSize}px system-ui, sans-serif`;
+  const textWidth = Math.max(...lines.map(line => context.measureText(line).width));
+  canvas.width = Math.ceil(textWidth + padding * 2);
+  canvas.height = Math.ceil(lines.length * lineHeight + padding * 2);
+  context = canvas.getContext('2d', { willReadFrequently:true });
+  if (!context) throw new Error('Unable to sample the playground topic text');
+  context.font = `900 ${fontSize}px system-ui, sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = '#fff';
+  lines.forEach((line, index) => {
+    context.fillText(line, canvas.width / 2, padding + lineHeight * (index + .5));
+  });
+
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  const points = [];
+  let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
+  for (let y = 0; y < canvas.height; y += 2){
+    for (let x = 0; x < canvas.width; x += 2){
+      if (pixels[(y * canvas.width + x) * 4 + 3] < 120) continue;
+      points.push([x, y]);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    }
+  }
+  if (!points.length) throw new Error(`No particle pixels found for topic text "${text}"`);
+
+  const sampled = { points, minX, minY, maxX, maxY };
+  topicTextPixelCache.set(text, sampled);
+  return sampled;
+}
+
+function buildTopicParticles(i){
   const t = TOPICS[i];
-  const geo  = t.geo();
-  const mat  = new THREE.MeshStandardMaterial({ color:t.three, flatShading:true, metalness:.5, roughness:.3 });
-  const mesh = new THREE.Mesh(geo, mat);
-  const wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:t.three, wireframe:true, transparent:true, opacity:.3 }));
-  wire.scale.setScalar(1.003);
-  const g = new THREE.Group(); g.add(mesh, wire);
-  return { g, mesh, wire };
+  const { points, minX, minY, maxX, maxY } = sampleTextPixels(t.name);
+  const count = Math.min(mobileViewport ? 2500 : 3000, points.length);
+  const stageWidth = Math.max(1, pgStage.clientWidth);
+  const stageHeight = Math.max(1, pgStage.clientHeight);
+  const cameraZ = pgCam?.position.z ?? 8.4;
+  const fieldOfView = pgCam?.fov ?? 45;
+  const viewHeight = 2 * cameraZ * Math.tan(THREE.MathUtils.degToRad(fieldOfView / 2));
+  const viewWidth = viewHeight * stageWidth / stageHeight;
+  const fitWidth = viewWidth * .74;
+  const fitHeight = viewHeight * .40;
+  const scale = .625 * Math.min(fitWidth / (maxX - minX), fitHeight / (maxY - minY));
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  const positions = new Float32Array(count * 3);
+
+  for (let i = 0; i < count; i++){
+    const [x, y] = points[Math.floor(i * points.length / count)];
+    positions[i * 3] = (x - centerX) * scale;
+    positions[i * 3 + 1] = (centerY - y) * scale;
+    positions[i * 3 + 2] = (((i * .61803398875) % 1) - .5) * .65;
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({
+    color:t.three,
+    map:pgParticleTexture,
+    size:.065,
+    sizeAttenuation:true,
+    transparent:true,
+    opacity:.92,
+    alphaTest:.02,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending
+  });
+  const particles = new THREE.Points(geometry, material);
+  particles.userData.material = material;
+  return particles;
 }
 
 try {
@@ -699,7 +772,7 @@ try {
   pgScene.add(grid);
 
   pg.spin = new THREE.Group();
-  pg.spin.rotation.x = .3;
+  pg.spin.rotation.x = .2;
   pgScene.add(pg.spin);
 
   function sizePg(){
@@ -775,14 +848,15 @@ function setTopic(i, instant = false){
       const old = pg.obj;
       gsap.to(old.scale, { x:.001, y:.001, z:.001, duration:.3, ease:'power2.in', onComplete(){
         pg.spin.remove(old);
-        old.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
+        old.geometry.dispose();
+        old.userData.material.dispose();
       }});
     }
-    const { g, mesh, wire } = buildTopicObject(i);
-    pg.obj = g; pg.mesh = mesh; pg.wire = wire;
-    g.scale.setScalar(.001);
-    pg.spin.add(g);
-    gsap.to(g.scale, { x:1, y:1, z:1, duration:.9, ease:'elastic.out(1,.55)', delay: instant ? 0 : .15 });
+    const object = buildTopicParticles(i);
+    pg.obj = object;
+    object.scale.setScalar(.001);
+    pg.spin.add(object);
+    gsap.to(object.scale, { x:1, y:1, z:1, duration:.9, ease:'elastic.out(1,.55)', delay: instant ? 0 : .15 });
   }
 }
 $$('.chip').forEach(ch => ch.addEventListener('click', () => setTopic(+ch.dataset.i)));

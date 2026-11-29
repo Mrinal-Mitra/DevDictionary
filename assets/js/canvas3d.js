@@ -22,10 +22,25 @@ export function initCanvas3D() {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  function edgeTarget(i, n, vertices, edges) {
+    const position = (i / n) * edges.length;
+    const edgeIndex = Math.min(edges.length - 1, Math.floor(position));
+    const progress = position - edgeIndex;
+    const [startIndex, endIndex] = edges[edgeIndex];
+    const start = vertices[startIndex];
+    const end = vertices[endIndex];
+
+    return {
+      tx: start[0] + (end[0] - start[0]) * progress,
+      ty: start[1] + (end[1] - start[1]) * progress,
+      tz: start[2] + (end[2] - start[2]) * progress
+    };
+  }
+
   function computeTarget(i, n, shape) {
     const t = i / n;
     if (shape === "cube") {
-      // Structured 3D architectural lattice for Java / OOP
+      // Structured 3D architectural lattice for Java
       const side = Math.ceil(Math.cbrt(n));
       const ix = i % side;
       const iy = Math.floor(i / side) % side;
@@ -38,7 +53,7 @@ export function initCanvas3D() {
       };
     }
     if (shape === "helix") {
-      // Double-helix DNA stream for Python / Data
+      // Double-helix particle stream for DSA
       const strand = i % 2 === 0 ? 1 : -1;
       const angle = t * Math.PI * 6;
       const radius = 115;
@@ -49,7 +64,7 @@ export function initCanvas3D() {
       };
     }
     if (shape === "torus") {
-      // Interlocking memory ring for Rust / Systems
+      // Interlocking ring for Redis
       const u = t * Math.PI * 2;
       const v = (i * 13.7) % (Math.PI * 2);
       const R = 140, r = 52;
@@ -57,6 +72,149 @@ export function initCanvas3D() {
         tx: (R + r * Math.cos(v)) * Math.cos(u),
         ty: r * Math.sin(v) * 1.2,
         tz: (R + r * Math.cos(v)) * Math.sin(u)
+      };
+    }
+    if (shape === "cone") {
+      const angle = i * 2.39996;
+      const radius = 145 * t;
+      return {
+        tx: radius * Math.cos(angle),
+        ty: (t - 0.5) * 280,
+        tz: radius * Math.sin(angle)
+      };
+    }
+    if (shape === "cylinder") {
+      const angle = i * 2.39996;
+      const radius = 125;
+      return {
+        tx: radius * Math.cos(angle),
+        ty: (t - 0.5) * 280,
+        tz: radius * Math.sin(angle)
+      };
+    }
+    if (shape === "pyramid") {
+      const vertices = [
+        [-130, 100, -130], [130, 100, -130],
+        [130, 100, 130], [-130, 100, 130],
+        [0, -150, 0]
+      ];
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [0, 4], [1, 4], [2, 4], [3, 4]
+      ];
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "mobius") {
+      const u = t * Math.PI * 2;
+      const v = (((i * 0.61803398875) % 1) * 2 - 1) * 58;
+      const radius = 125 + v * Math.cos(u / 2);
+      return {
+        tx: radius * Math.cos(u),
+        ty: radius * Math.sin(u),
+        tz: v * Math.sin(u / 2)
+      };
+    }
+    if (shape === "trefoil") {
+      const u = t * Math.PI * 2;
+      const scale = 42;
+      return {
+        tx: scale * (Math.sin(u) + 2 * Math.sin(2 * u)),
+        ty: scale * (Math.cos(u) - 2 * Math.cos(2 * u)),
+        tz: -scale * Math.sin(3 * u)
+      };
+    }
+    if (shape === "spiral") {
+      const arm = i % 3;
+      const progress = Math.floor(i / 3) / Math.ceil(n / 3);
+      const angle = progress * Math.PI * 4 + arm * (Math.PI * 2 / 3);
+      const radius = 18 + progress * 145;
+      return {
+        tx: radius * Math.cos(angle),
+        ty: radius * Math.sin(angle),
+        tz: (progress - 0.5) * 48
+      };
+    }
+    if (shape === "network") {
+      const vertices = [
+        [-145, 0, 0], [-90, 90, 35], [-25, 140, -35], [50, 95, 60],
+        [140, 35, -20], [-100, -85, -65], [-10, -130, 45],
+        [100, -90, 0], [20, 5, 145], [-10, 0, -140]
+      ];
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 4], [0, 5],
+        [5, 6], [6, 7], [7, 4], [1, 8], [8, 3],
+        [2, 9], [9, 6], [0, 8], [4, 9], [5, 8]
+      ];
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "tetrahedron") {
+      const vertices = [
+        [0, 150, 0], [-130, -75, 110],
+        [130, -75, 110], [0, -75, -150]
+      ];
+      const edges = [[0, 1], [0, 2], [0, 3], [1, 2], [2, 3], [3, 1]];
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "octahedron") {
+      const vertices = [
+        [150, 0, 0], [-150, 0, 0], [0, 150, 0],
+        [0, -150, 0], [0, 0, 150], [0, 0, -150]
+      ];
+      const edges = [
+        [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3],
+        [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]
+      ];
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "icosahedron") {
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawVertices = [
+        [0, 1, phi], [0, 1, -phi], [0, -1, phi], [0, -1, -phi],
+        [1, phi, 0], [1, -phi, 0], [-1, phi, 0], [-1, -phi, 0],
+        [phi, 0, 1], [phi, 0, -1], [-phi, 0, 1], [-phi, 0, -1]
+      ];
+      const scale = 150 / Math.sqrt(1 + phi * phi);
+      const vertices = rawVertices.map(vertex => vertex.map(value => value * scale));
+      const edges = [];
+      for (let a = 0; a < rawVertices.length; a++) {
+        for (let b = a + 1; b < rawVertices.length; b++) {
+          const distanceSquared = rawVertices[a].reduce(
+            (sum, value, axis) => sum + (value - rawVertices[b][axis]) ** 2,
+            0
+          );
+          if (distanceSquared < 4.01) edges.push([a, b]);
+        }
+      }
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "star") {
+      const vertices = [];
+      for (const z of [-45, 45]) {
+        for (let point = 0; point < 10; point++) {
+          const angle = -Math.PI / 2 + point * Math.PI / 5;
+          const radius = point % 2 === 0 ? 150 : 65;
+          vertices.push([radius * Math.cos(angle), radius * Math.sin(angle), z]);
+        }
+      }
+      const edges = [];
+      for (let face = 0; face < 2; face++) {
+        const offset = face * 10;
+        for (let point = 0; point < 10; point++) {
+          edges.push([offset + point, offset + (point + 1) % 10]);
+          edges.push([offset + point, offset + (point + 2) % 10]);
+        }
+      }
+      for (let point = 0; point < 10; point++) edges.push([point, point + 10]);
+      return edgeTarget(i, n, vertices, edges);
+    }
+    if (shape === "wave") {
+      const angle = t * Math.PI * 4;
+      const width = (t - 0.5) * 320;
+      const offset = (((i * 0.61803398875) % 1) - 0.5) * 70;
+      return {
+        tx: width,
+        ty: Math.sin(angle) * 80 + offset * 0.4,
+        tz: Math.cos(angle) * 25 + offset
       };
     }
     // Default organic sphere cloud

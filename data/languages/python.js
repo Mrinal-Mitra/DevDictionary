@@ -11,14 +11,14 @@ export default {
       bgTint: "radial-gradient(circle at 76% 30%, rgba(16, 185, 129, 0.14), transparent 55%)",
       particles: ["16,185,129", "52,211,153", "250,204,21"],
       lineColor: "16,185,129",
-      shape: "helix"
+      shape: "spiral"
     },
     light: {
       bg: "#f3faf7",
       bgTint: "radial-gradient(circle at 76% 30%, rgba(5, 150, 105, 0.12), transparent 55%)",
       particles: ["4,120,87", "5,150,105", "180,83,9"],
       lineColor: "4,120,87",
-      shape: "helix"
+      shape: "spiral"
     }
   },
   topics
