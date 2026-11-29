@@ -1,3 +1,4 @@
+/* Fixed reading-progress bar at the top of the learning stage. */
 #progress {
   position: fixed;
   top: 0;
@@ -9,6 +10,7 @@
   transition: background-color 0.35s ease;
 }
 
+/* The page grid keeps the header, scrollable workspace, and footer in place. */
 body {
   display: grid;
   grid-template-rows: 58px minmax(0, 1fr) auto;
@@ -17,6 +19,7 @@ body {
   overflow: hidden;
 }
 
+/* Sticky header containing the brand, search button, and theme button. */
 .topbar {
   position: sticky;
   top: 0;
@@ -32,12 +35,15 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
-.tb-left, .tb-right {
+/* Header button groups keep left and right controls aligned. */
+.tb-left,
+.tb-right {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
+/* Text brand with an accent-colored dot. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -49,15 +55,19 @@ body {
   text-decoration: none;
 }
 
+/* Colored brand dot whose glow follows the active language accent. */
 .brand-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--t-accent);
   box-shadow: 0 0 12px var(--t-accent);
-  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
+/* Desktop layout: fixed-width sidebar plus flexible article stage. */
 .shell {
   display: grid;
   grid-template-columns: 290px 1fr;
@@ -66,6 +76,7 @@ body {
 }
 
 /* ================= SIDEBAR & NESTED TREE ================= */
+/* Sidebar container; backdrop blur creates the translucent left panel. */
 .sidebar {
   position: sticky;
   top: 0;
@@ -79,6 +90,7 @@ body {
   overflow: hidden;
 }
 
+/* Sidebar heading and visible topic count. */
 .sb-head {
   padding: 14px 16px 10px;
   display: flex;
@@ -91,20 +103,24 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
+/* Scrollable knowledge tree. scrollbar rules customize both engines. */
 .nav-tree {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 12px 10px 24px;
-  scrollbar-color: color-mix(in srgb, var(--t-accent) 48%, var(--panel2)) transparent;
+  scrollbar-color: color-mix(in srgb, var(--t-accent) 48%, var(--panel2))
+    transparent;
   scrollbar-width: thin;
 }
 
+/* Each language section is one collapsible knowledge-tree group. */
 .lang-group {
   margin-bottom: 14px;
 }
 
+/* Language button shows the badge, name, and expand/collapse chevron. */
 .lang-header {
   width: 100%;
   display: flex;
@@ -122,42 +138,50 @@ body {
   transition: background 0.2s ease;
 }
 
+/* Hover feedback for an expandable language section. */
 .lang-header:hover {
   background: var(--panel2);
 }
 
+/* Keeps the language badge and name together. */
 .lang-header-left {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* Rotates by 90 degrees when a language group is collapsed. */
 .lang-chevron {
   font-size: 0.7rem;
   color: var(--muted);
   transition: transform 0.2s ease;
 }
 
+/* Collapsed chevrons point to the side instead of down. */
 .lang-group.collapsed .lang-chevron {
   transform: rotate(-90deg);
 }
 
+/* Hides the language topics while preserving the header. */
 .lang-group.collapsed .lang-children {
   display: none;
 }
 
+/* Base list style for topic nodes; nested branches receive an indent line. */
 .tree-branch {
   list-style: none;
   margin: 2px 0 0;
   padding: 0;
 }
 
+/* Indented nested module list with a vertical guide line. */
 .tree-branch.nested {
   margin-left: 14px;
   padding-left: 10px;
   border-left: 1px solid var(--line2);
 }
 
+/* One topic row combines an optional toggle, link, and active indicator. */
 .tree-row {
   display: flex;
   align-items: center;
@@ -165,6 +189,7 @@ body {
   margin: 2px 0;
 }
 
+/* Expand/collapse chevron for topics that contain child modules. */
 .tree-toggle {
   width: 20px;
   height: 24px;
@@ -178,27 +203,34 @@ body {
   font-size: 0.65rem;
   cursor: pointer;
   border-radius: 4px;
-  transition: transform 0.18s ease, color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    color 0.18s ease;
 }
 
+/* Hover feedback for nested topic chevrons. */
 .tree-toggle:hover {
   color: var(--ink);
   background: var(--panel2);
 }
 
+/* Turns the child chevron sideways when the branch is collapsed. */
 .tree-node.collapsed > .tree-row .tree-toggle {
   transform: rotate(-90deg);
 }
 
+/* Removes hidden child modules from the visible sidebar layout. */
 .tree-node.collapsed > .tree-branch {
   display: none;
 }
 
+/* Invisible alignment block for leaf topics without a chevron. */
 .tree-spacer {
   width: 20px;
   flex-shrink: 0;
 }
 
+/* Topic link fills the remaining row width and ellipsizes long names. */
 .nav-item {
   flex: 1;
   display: flex;
@@ -215,11 +247,13 @@ body {
   min-width: 0;
 }
 
+/* Hover feedback for a topic link. */
 .nav-item:hover {
   background: var(--panel2);
   color: var(--ink);
 }
 
+/* Accent-highlighted link for the currently displayed topic. */
 .nav-item.on {
   background: var(--t-accent-soft);
   color: var(--ink);
@@ -227,6 +261,7 @@ body {
   font-weight: 600;
 }
 
+/* Prevent long navigation labels from breaking the sidebar width. */
 .nv-t {
   white-space: nowrap;
   overflow: hidden;
@@ -234,6 +269,7 @@ body {
 }
 
 /* ================= MAIN STAGE & WATERMARK ================= */
+/* Scrollable article workspace between the sidebar and table of contents. */
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 820px) 210px;
@@ -244,10 +280,12 @@ body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-color: color-mix(in srgb, var(--t-accent) 48%, var(--panel2)) transparent;
+  scrollbar-color: color-mix(in srgb, var(--t-accent) 48%, var(--panel2))
+    transparent;
   scrollbar-width: thin;
 }
 
+/* Cross-browser scrollbar styling for article and sidebar scrolling. */
 .stage::-webkit-scrollbar,
 .nav-tree::-webkit-scrollbar {
   width: 9px;
@@ -272,21 +310,31 @@ body {
   background-clip: padding-box;
 }
 
+/* Article container positioned above the fixed watermark. */
 .page {
   position: relative;
   min-width: 0;
   z-index: 1;
 }
 
+/* Brief fade/slide transition after switching topics. */
 .page.enter {
   animation: pageFade 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Keyframes used by the .page.enter transition. */
 @keyframes pageFade {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
+/* Oversized fixed language label that provides a subtle visual identity. */
 .wmark {
   position: fixed;
   right: 4vw;
@@ -301,9 +349,12 @@ body {
   pointer-events: none;
   user-select: none;
   z-index: 0;
-  transition: color 0.4s ease, -webkit-text-stroke 0.4s ease;
+  transition:
+    color 0.4s ease,
+    -webkit-text-stroke 0.4s ease;
 }
 
+/* Sticky right-side table of contents for article h2 headings. */
 .toc-rail {
   position: sticky;
   top: 90px;
@@ -313,10 +364,12 @@ body {
   padding-left: 16px;
 }
 
+/* Removes the table of contents when the article has no h2 headings. */
 .toc-rail.hide {
   display: none;
 }
 
+/* Small uppercase label above the table-of-contents list. */
 .toc-head {
   margin: 0 0 10px;
   font-size: 0.68rem;
@@ -325,12 +378,14 @@ body {
   color: var(--muted);
 }
 
+/* Vertical list of article heading links. */
 .toc-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
+/* One clickable heading entry in the table of contents. */
 .toc-i {
   background: none;
   border: none;
@@ -343,24 +398,40 @@ body {
   transition: color 0.15s ease;
 }
 
-.toc-i:hover, .toc-i.on {
+/* Hovered and currently visible heading receives the language accent. */
+.toc-i:hover,
+.toc-i.on {
   color: var(--t-accent);
   font-weight: 600;
 }
 
-#menuBtn, #overlay {
+/* Menu controls are hidden on desktop and enabled by responsive rules. */
+#menuBtn,
+#overlay {
   display: none;
 }
 
 @media (max-width: 1120px) {
-  .stage { grid-template-columns: minmax(0, 1fr); }
-  .toc-rail { display: none; }
+  /* Hide the table of contents at medium widths and use a single article column. */
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toc-rail {
+    display: none;
+  }
 }
 
 @media (max-width: 820px) {
-  .shell { grid-template-columns: 1fr; }
-  .wmark { bottom: calc(110px + 2vh); }
-  #menuBtn { display: inline-flex; }
+  /* Turn the sidebar into a slide-out drawer and show the menu button. */
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .wmark {
+    bottom: calc(110px + 2vh);
+  }
+  #menuBtn {
+    display: inline-flex;
+  }
   .sidebar {
     position: fixed;
     left: 0;
@@ -373,7 +444,9 @@ body {
     transform: translateX(-100%);
     transition: transform 0.25s ease;
   }
-  body.drawer .sidebar { transform: translateX(0); }
+  body.drawer .sidebar {
+    transform: translateX(0);
+  }
   body.drawer #overlay {
     display: block;
     position: fixed;
@@ -384,11 +457,13 @@ body {
 }
 
 @media (max-width: 480px) {
+  /* Compact header spacing and logo size on the smallest screens. */
   .topbar {
     padding-inline: 12px;
   }
 
-  .tb-left, .tb-right {
+  .tb-left,
+  .tb-right {
     gap: 8px;
   }
 
@@ -396,5 +471,4 @@ body {
     gap: 8px;
     font-size: 0.94rem;
   }
-
 }

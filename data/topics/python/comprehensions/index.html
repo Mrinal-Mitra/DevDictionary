@@ -1,4 +1,9 @@
 <h2>Filtering Log Tails</h2>
-<p>List comprehensions combine iteration and conditional filtering into a single readable expression without temporary accumulator lists.</p>
-<div class="codeblock" data-lang="python"><pre><code>errors = [line for line in tail("app.log", 100) if "ERROR" in line]
-print(f"{len(errors)} error lines found")</code></pre></div>
+<p>
+  List comprehensions combine iteration and conditional filtering into a single
+  readable expression without temporary accumulator lists.
+</p>
+<div class="codeblock" data-lang="python">
+  <pre><code>errors = [line for line in tail("app.log", 100) if "ERROR" in line]
+print(f"{len(errors)} error lines found")</code></pre>
+</div>

@@ -1,3 +1,4 @@
+/* Small square header buttons for menu and theme actions. */
 .icon-btn {
   width: 34px;
   height: 34px;
@@ -12,6 +13,7 @@
   font-size: 0.95rem;
 }
 
+/* Search launcher with text and keyboard hint on desktop. */
 .search-pill {
   display: inline-flex;
   align-items: center;
@@ -26,12 +28,14 @@
   cursor: pointer;
 }
 
+/* Search SVG replaces hidden text and shortcut hint on mobile. */
 .search-icon {
   display: none;
   width: 16px;
   height: 16px;
 }
 
+/* Keyboard shortcut label inside the desktop search pill. */
 .search-pill kbd {
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -43,6 +47,7 @@
 }
 
 @media (max-width: 480px) {
+  /* Collapse the search control to a square icon on phones. */
   .search-pill {
     width: 34px;
     height: 34px;
@@ -59,9 +64,9 @@
   .search-icon {
     display: block;
   }
-
 }
 
+/* Monospaced badge used for language marks and code labels. */
 .mono {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -71,7 +76,8 @@
   letter-spacing: 0.03em;
 }
 
-/* Breadcrumbs */
+/* ================= BREADCRUMBS & ARTICLE HEAD ================= */
+/* Breadcrumb navigation shows Language / Parent / Current topic. */
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -82,17 +88,19 @@
   color: var(--muted);
 }
 
+/* Breadcrumb links use the muted text color until hovered. */
 .breadcrumbs a {
   color: var(--muted);
   text-decoration: none;
 }
 
+/* Hovering a breadcrumb reveals the active language accent. */
 .breadcrumbs a:hover {
   color: var(--t-accent);
   text-decoration: underline;
 }
 
-/* Meta & Typography */
+/* Metadata chips and main article typography. */
 .meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +108,7 @@
   margin-bottom: 14px;
 }
 
+/* Rounded badge for difficulty, category, and reading time. */
 .chip {
   font-size: 0.72rem;
   font-weight: 600;
@@ -110,12 +119,14 @@
   color: var(--body);
 }
 
+/* Softer accent styling for the language/category chip. */
 .chip-cat {
   background: var(--t-accent-soft);
   border-color: color-mix(in srgb, var(--t-accent) 45%, transparent);
   color: var(--ink);
 }
 
+/* Main topic heading with responsive size. */
 .topic-title {
   margin: 0 0 10px;
   font-size: clamp(1.75rem, 3vw, 2.35rem);
@@ -125,18 +136,21 @@
   line-height: 1.2;
 }
 
+/* Summary sentence beneath the topic title. */
 .lede {
   margin: 0 0 26px;
   font-size: 1.05rem;
   color: var(--muted);
 }
 
+/* Four-column dictionary landing grid on desktop. */
 .landing-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
+/* One language card in the dictionary landing view. */
 .landing-card {
   position: relative;
   isolation: isolate;
@@ -156,20 +170,30 @@
   text-decoration: none;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: border-color 0.4s ease, transform 0.5s ease, background 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    border-color 0.4s ease,
+    transform 0.5s ease,
+    background 0.4s ease,
+    box-shadow 0.4s ease;
 }
 
+/* Pointer-follow radial highlight painted behind a landing card. */
 .landing-card::before {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--topic-accent) 15%, transparent), transparent 65%);
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--topic-accent) 15%, transparent),
+    transparent 65%
+  );
   content: "";
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.45s ease;
 }
 
+/* Accent line that expands across the top of a hovered card. */
 .landing-card::after {
   position: absolute;
   z-index: 1;
@@ -185,15 +209,19 @@
   transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/* Keeps card text above pseudo-element highlights. */
 .landing-card > * {
   position: relative;
 }
 
+/* Lifts and lightly rotates the card; app.js supplies pointer variables. */
 .landing-card:hover {
   border-color: var(--topic-accent);
   background: var(--panel2);
-  box-shadow: 0 24px 56px -32px color-mix(in srgb, var(--topic-accent) 40%, transparent);
-  transform: perspective(900px) rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg)) translateY(-2px);
+  box-shadow: 0 24px 56px -32px
+    color-mix(in srgb, var(--topic-accent) 40%, transparent);
+  transform: perspective(900px) rotateX(var(--rotate-x, 0deg))
+    rotateY(var(--rotate-y, 0deg)) translateY(-2px);
 }
 
 .landing-card:hover::before,
@@ -206,11 +234,13 @@
   transform: scaleX(1);
 }
 
+/* Clear keyboard focus ring using the card's language accent. */
 .landing-card:focus-visible {
   outline: 2px solid var(--topic-accent);
   outline-offset: 3px;
 }
 
+/* Arrow moves right when the card is hovered. */
 .landing-card-link > span {
   transition: transform 0.35s ease;
 }
@@ -219,23 +249,27 @@
   transform: translateX(4px);
 }
 
+/* Language badge is tinted with the card's custom --topic-accent. */
 .landing-card .mono {
   color: var(--topic-accent);
   background: color-mix(in srgb, var(--topic-accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--topic-accent) 35%, transparent);
 }
 
+/* Language name in a landing card. */
 .landing-card strong {
   color: var(--ink);
   font-size: 0.98rem;
 }
 
+/* Short summary shown beneath the language name. */
 .landing-card-description {
   color: var(--muted);
   font-size: 0.76rem;
   line-height: 1.35;
 }
 
+/* Bottom-aligned call-to-action link inside a landing card. */
 .landing-card-link {
   display: flex;
   width: 100%;
@@ -246,16 +280,19 @@
   font-weight: 600;
 }
 
+/* Loading, empty, and general article status text. */
 .article-state {
   padding: 24px 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
+/* Red styling for an article fragment that could not be fetched. */
 .article-state.error {
   color: #f87171;
 }
 
+/* Retry button shown after an article loading error. */
 .retry {
   padding: 6px 12px;
   font-family: inherit;
@@ -267,10 +304,13 @@
   cursor: pointer;
 }
 
+/* Accent border indicates a retry action can be activated. */
 .retry:hover {
   border-color: var(--t-accent);
 }
 
+/* ================= LOADED ARTICLE CONTENT ================= */
+/* Section heading used as a table-of-contents target. */
 .article h2 {
   margin: 34px 0 12px;
   font-size: 1.25rem;
@@ -281,19 +321,23 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Standard spacing for paragraphs in article fragments. */
 .article p {
   margin: 0 0 16px;
 }
 
+/* Article list indentation. */
 .article ul {
   margin: 0 0 18px;
   padding-left: 20px;
 }
 
+/* Vertical spacing between list items. */
 .article li {
   margin-bottom: 6px;
 }
 
+/* Inline code badges, excluding code already inside a code block. */
 .article code:not(pre code) {
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -304,7 +348,8 @@
   color: var(--ink);
 }
 
-/* Code Blocks */
+/* ================= CODE BLOCKS ================= */
+/* Container for a language-labeled code example and copy action. */
 .codeblock {
   position: relative;
   margin: 18px 0 24px;
@@ -315,6 +360,7 @@
   box-shadow: var(--shadow);
 }
 
+/* Displays the data-lang value as a small language label. */
 .codeblock::before {
   content: attr(data-lang);
   display: block;
@@ -329,6 +375,7 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Horizontally scrollable monospaced code area. */
 .codeblock pre {
   margin: 0;
   padding: 16px;
@@ -339,6 +386,7 @@
   color: var(--ink);
 }
 
+/* Copy button positioned over the code block header. */
 .cpy {
   position: absolute;
   top: 5px;
@@ -353,23 +401,40 @@
   cursor: pointer;
 }
 
+/* Success state shown briefly after text has been copied. */
 .cpy.ok {
   border-color: #10b981;
   color: #10b981;
 }
 
-.tok-kw  { color: var(--tok-kw); font-weight: 600; }
-.tok-str { color: var(--tok-str); }
-.tok-num { color: var(--tok-num); }
-.tok-com { color: var(--tok-com); font-style: italic; }
+/* Syntax colors supplied by assets/js/highlighter.js. */
+.tok-kw {
+  color: var(--tok-kw);
+  font-weight: 600;
+}
+/* String syntax color. */
+.tok-str {
+  color: var(--tok-str);
+}
+/* Number syntax color. */
+.tok-num {
+  color: var(--tok-num);
+}
+/* Comment syntax color and italic style. */
+.tok-com {
+  color: var(--tok-com);
+  font-style: italic;
+}
 
-/* Child Sub-Modules Grid inside Parent Topic */
+/* ================= CHILD SUB-MODULES ================= */
+/* Border and spacing area shown only when a topic has children. */
 .sub-modules:not(:empty) {
   margin-top: 36px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
+/* Heading above immediate child module cards. */
 .sub-grid-title {
   margin: 0 0 14px;
   font-size: 0.85rem;
@@ -379,12 +444,14 @@
   color: var(--muted);
 }
 
+/* Responsive auto-fitting grid of child topic cards. */
 .sub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
 }
 
+/* One clickable child-module card. */
 .sub-card {
   display: flex;
   flex-direction: column;
@@ -395,24 +462,30 @@
   border-radius: 10px;
   text-decoration: none;
   color: var(--ink);
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
 }
 
+/* Lifts and accents a hovered child module. */
 .sub-card:hover {
   transform: translateY(-2px);
   border-color: var(--t-accent);
 }
 
+/* Child module title. */
 .sub-card strong {
   font-size: 0.92rem;
 }
 
+/* Child module summary. */
 .sub-card span {
   font-size: 0.78rem;
   color: var(--muted);
 }
 
-/* Pagination */
+/* ================= PREVIOUS / NEXT PAGINATION ================= */
+/* Two-column container for previous and next topic links. */
 .pager {
   margin-top: 44px;
   display: grid;
@@ -420,6 +493,7 @@
   gap: 14px;
 }
 
+/* Shared card style for previous and next topic navigation. */
 .pg {
   display: flex;
   flex-direction: column;
@@ -433,17 +507,37 @@
   transition: border-color 0.2s ease;
 }
 
+/* Accent border for an available pagination link. */
 .pg:hover:not(.off) {
   border-color: var(--t-accent);
 }
 
-.pg.next { text-align: right; }
-.pg.off { opacity: 0.45; }
-.pg span { font-size: 0.72rem; color: var(--muted); }
-.pg strong { font-size: 0.92rem; }
-.pg em { font-style: normal; font-size: 0.75rem; color: var(--muted); }
+/* Right-align the next-topic card. */
+.pg.next {
+  text-align: right;
+}
+/* Disabled-style card shown at the first or last topic. */
+.pg.off {
+  opacity: 0.45;
+}
+/* Previous/Next label text. */
+.pg span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+/* Topic title displayed inside a pagination card. */
+.pg strong {
+  font-size: 0.92rem;
+}
+/* Language and difficulty metadata in a pagination card. */
+.pg em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
 
-/* Learning page footer */
+/* ================= LEARNING PAGE FOOTER ================= */
+/* Horizontal footer at the bottom of the dictionary shell. */
 .site-footer {
   display: flex;
   min-height: 78px;
@@ -455,35 +549,42 @@
   font-size: 0.82rem;
 }
 
+/* Footer link base style. */
 .site-footer a {
   color: var(--body);
   text-decoration: none;
 }
 
+/* Footer links adopt the active language accent on hover. */
 .site-footer a:hover {
   color: var(--t-accent);
 }
 
+/* Prominent DevDictionary brand in the footer. */
 .site-footer-brand {
   color: var(--ink) !important;
   font-weight: 800;
   font-size: 0.96rem;
 }
 
+/* Accent dot in the footer brand. */
 .site-footer-brand span {
   color: var(--t-accent);
 }
 
+/* Shared muted text for the tagline and copyright line. */
 .site-footer-tagline,
 .site-footer-copy {
   color: var(--body);
 }
 
+/* Copyright is pushed to the right on wide layouts. */
 .site-footer-copy {
   margin-left: auto;
 }
 
-/* Command Palette */
+/* ================= COMMAND PALETTE ================= */
+/* Full-screen translucent backdrop for topic and theme search. */
 .pal-backdrop {
   position: fixed;
   inset: 0;
@@ -496,8 +597,12 @@
   padding-top: 12vh;
 }
 
-.pal-backdrop.open { display: flex; }
+/* Display toggle controlled by assets/js/app.js. */
+.pal-backdrop.open {
+  display: flex;
+}
 
+/* Centered search dialog with a fixed maximum width. */
 .pal-box {
   width: min(560px, 92vw);
   background: var(--panel2);
@@ -507,6 +612,7 @@
   overflow: hidden;
 }
 
+/* Text field with no browser outline so the palette box remains clean. */
 .pal-input {
   width: 100%;
   padding: 15px 18px;
@@ -519,12 +625,14 @@
   outline: none;
 }
 
+/* Scrollable list of matching topic and theme actions. */
 .pal-list {
   max-height: 340px;
   overflow-y: auto;
   padding: 8px;
 }
 
+/* One selectable result, with a badge and title/metadata layout. */
 .pal-row {
   width: 100%;
   display: flex;
@@ -540,23 +648,51 @@
   cursor: pointer;
 }
 
-.pal-row.sel, .pal-row:hover {
+/* Highlight keyboard-selected and hovered palette rows. */
+.pal-row.sel,
+.pal-row:hover {
   background: var(--t-accent-soft);
 }
 
-.pr-mid { display: flex; flex-direction: column; }
-.pr-t { font-size: 0.88rem; font-weight: 600; }
-.pr-c { font-size: 0.74rem; color: var(--muted); }
-.pal-row mark { background: var(--t-accent); color: #fff; border-radius: 3px; padding: 0 2px; }
-.pal-empty { padding: 20px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+/* Stack result title and topic path vertically. */
+.pr-mid {
+  display: flex;
+  flex-direction: column;
+}
+/* Result title. */
+.pr-t {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+/* Breadcrumb/path metadata beneath a result title. */
+.pr-c {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+/* Search match highlight inside a result title. */
+.pal-row mark {
+  background: var(--t-accent);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+/* Empty-search feedback shown when no topic matches. */
+.pal-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 
 @media (max-width: 1120px) {
+  /* Switch the landing grid from four cards to two on tablets. */
   .landing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 480px) {
+  /* Use one full-width landing card on phones. */
   .landing-grid {
     grid-template-columns: 1fr;
   }
@@ -568,6 +704,7 @@
 }
 
 @media (max-width: 820px) {
+  /* Reflow the footer into a compact two-row mobile layout. */
   .site-footer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -598,6 +735,7 @@
 }
 
 @media (max-width: 480px) {
+  /* Hide the footer tagline and align the copyright line on phones. */
   .site-footer-tagline {
     display: none;
   }
@@ -609,6 +747,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Disable decorative card transitions for users requesting less motion. */
   .landing-card,
   .landing-card::before,
   .landing-card::after,

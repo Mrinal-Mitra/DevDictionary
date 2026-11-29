@@ -1,94 +1,153 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#070a12" />
-  <title>DevDictionary · Interactive Language & Systems Hub</title>
-  <meta name="description" content="Interactive dictionary of programming languages, systems, and infrastructure with per-topic code examples." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23c8ff4d'/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/css/tokens.css" />
-  <link rel="stylesheet" href="./assets/css/layout.css" />
-  <link rel="stylesheet" href="./assets/css/components.css" />
-  <script>
-    try {
-      const saved = localStorage.getItem("devdict_theme");
-      if (saved === "light" || saved === "dark") {
-        document.documentElement.dataset.theme = saved;
-      }
-    } catch (e) {}
-  </script>
-</head>
-<body>
-  <div id="progress" aria-hidden="true"></div>
-  <div id="bgTint" aria-hidden="true"></div>
-  <canvas id="bg3d" aria-hidden="true"></canvas>
-  <div id="overlay"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070a12" />
+    <title>DevDictionary · Interactive Language & Systems Hub</title>
+    <meta
+      name="description"
+      content="Interactive dictionary of programming languages, systems, and infrastructure with per-topic code examples."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23c8ff4d'/></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/tokens.css" />
+    <link rel="stylesheet" href="./assets/css/layout.css" />
+    <link rel="stylesheet" href="./assets/css/components.css" />
+    <script>
+      try {
+        const saved = localStorage.getItem("devdict_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <!-- Reading progress and fixed atmospheric background layers -->
+    <div id="progress" aria-hidden="true"></div>
+    <div id="bgTint" aria-hidden="true"></div>
+    <canvas id="bg3d" aria-hidden="true"></canvas>
+    <div id="overlay"></div>
 
-  <header class="topbar">
-    <div class="tb-left">
-      <button id="menuBtn" class="icon-btn" aria-label="Toggle navigation">☰</button>
-      <a href="./" class="brand" title="Back to homepage">
-        <span class="brand-dot"></span>
-        <span>DevDictionary</span>
-      </a>
-    </div>
-    <div class="tb-right">
-      <button id="searchBtn" class="search-pill" type="button" aria-label="Search topics">
-        <span>Search topics, modules, tags…</span>
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-        <kbd id="searchKbd">Ctrl K</kbd>
-      </button>
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle Light/Dark Theme">◐</button>
-    </div>
-  </header>
-
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sb-head">
-        <span>KNOWLEDGE TREE</span>
-        <span id="cnt" class="sb-cnt">0 topics</span>
+    <!-- Main header: navigation, brand, search, and theme controls -->
+    <header class="topbar">
+      <div class="tb-left">
+        <button id="menuBtn" class="icon-btn" aria-label="Toggle navigation">
+          ☰
+        </button>
+        <a href="./" class="brand" title="Back to homepage">
+          <span class="brand-dot"></span>
+          <span>DevDictionary</span>
+        </a>
       </div>
-      <nav id="topicList" class="nav-tree" aria-label="Topics"></nav>
-    </aside>
+      <div class="tb-right">
+        <button
+          id="searchBtn"
+          class="search-pill"
+          type="button"
+          aria-label="Search topics"
+        >
+          <span>Search topics, modules, tags…</span>
+          <svg
+            class="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-4-4"></path>
+          </svg>
+          <kbd id="searchKbd">Ctrl K</kbd>
+        </button>
+        <button
+          id="themeBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle theme"
+          title="Toggle Light/Dark Theme"
+        >
+          ◐
+        </button>
+      </div>
+    </header>
 
-    <main class="stage" id="stage">
-      <div id="wmark" class="wmark" aria-hidden="true">Java</div>
-      <article id="page" class="page">
-        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
-        <div id="metaRow" class="meta-row"></div>
-        <h1 id="topicTitle" class="topic-title">Loading…</h1>
-        <p id="lede" class="lede"></p>
-        <div id="article" class="article"></div>
-        <div id="subModules" class="sub-modules"></div>
-        <nav id="pager" class="pager" aria-label="Pagination"></nav>
-      </article>
-
-      <aside id="tocRail" class="toc-rail hide" aria-label="On this page">
-        <p class="toc-head">ON THIS PAGE</p>
-        <div id="tocList" class="toc-list"></div>
+    <!-- Left navigation and scrollable learning workspace -->
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sb-head">
+          <span>KNOWLEDGE TREE</span>
+          <span id="cnt" class="sb-cnt">0 topics</span>
+        </div>
+        <nav id="topicList" class="nav-tree" aria-label="Topics"></nav>
       </aside>
-    </main>
-  </div>
 
-  <footer class="site-footer">
-    <a class="site-footer-brand" href="./">DevDictionary<span>.</span></a>
-    <span class="site-footer-tagline">Software engineering, one topic at a time.</span>
-    <a href="./dictionary.html">Learning library</a>
-    <span class="site-footer-copy">© <span id="footerYear"></span> DevDictionary</span>
-  </footer>
+      <main class="stage" id="stage">
+        <div id="wmark" class="wmark" aria-hidden="true">Java</div>
+        <article id="page" class="page">
+          <nav
+            id="breadcrumbs"
+            class="breadcrumbs"
+            aria-label="Breadcrumb"
+          ></nav>
+          <div id="metaRow" class="meta-row"></div>
+          <h1 id="topicTitle" class="topic-title">Loading…</h1>
+          <p id="lede" class="lede"></p>
+          <div id="article" class="article"></div>
+          <div id="subModules" class="sub-modules"></div>
+          <nav id="pager" class="pager" aria-label="Pagination"></nav>
+        </article>
 
-  <!-- Command Palette -->
-  <div id="palette" class="pal-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="pal-box">
-      <input id="palInput" class="pal-input" type="text" placeholder="Type a language, module, or 'theme'…" autocomplete="off" />
-      <div id="palList" class="pal-list"></div>
+        <aside id="tocRail" class="toc-rail hide" aria-label="On this page">
+          <p class="toc-head">ON THIS PAGE</p>
+          <div id="tocList" class="toc-list"></div>
+        </aside>
+      </main>
     </div>
-  </div>
 
-  <script type="module" src="./assets/js/app.js"></script>
-</body>
+    <footer class="site-footer">
+      <a class="site-footer-brand" href="./">DevDictionary<span>.</span></a>
+      <span class="site-footer-tagline"
+        >Software engineering, one topic at a time.</span
+      >
+      <a href="./dictionary.html">Learning library</a>
+      <span class="site-footer-copy"
+        >© <span id="footerYear"></span> DevDictionary</span
+      >
+    </footer>
+
+    <!-- Command Palette -->
+    <div
+      id="palette"
+      class="pal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command Palette"
+    >
+      <div class="pal-box">
+        <input
+          id="palInput"
+          class="pal-input"
+          type="text"
+          placeholder="Type a language, module, or 'theme'…"
+          autocomplete="off"
+        />
+        <div id="palList" class="pal-list"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
 </html>

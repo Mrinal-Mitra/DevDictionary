@@ -1,9 +1,15 @@
 <h2>Compact Constructors in Records</h2>
-<p>Records automatically generate <code>equals</code>, <code>hashCode</code>, <code>toString</code>, and accessor methods while allowing validation inside a compact constructor.</p>
-<div class="codeblock" data-lang="java"><pre><code>public record Endpoint(String host, int port) {
+<p>
+  Records automatically generate <code>equals</code>, <code>hashCode</code>,
+  <code>toString</code>, and accessor methods while allowing validation inside a
+  compact constructor.
+</p>
+<div class="codeblock" data-lang="java">
+  <pre><code>public record Endpoint(String host, int port) {
     public Endpoint {
         if (port &lt; 1 || port &gt; 65535) {
             throw new IllegalArgumentException("Port out of range: " + port);
         }
     }
-}</code></pre></div>
+}</code></pre>
+</div>

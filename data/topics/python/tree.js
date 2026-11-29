@@ -5,7 +5,8 @@ export default [
     difficulty: "Beginner",
     minutes: 3,
     tags: ["Python", "language", "scripting"],
-    description: "A short introduction to Python, its readable syntax, and common application areas.",
+    description:
+      "A short introduction to Python, its readable syntax, and common application areas.",
     page: "overview/index.html",
     children: [
       {
@@ -14,7 +15,8 @@ export default [
         difficulty: "Beginner",
         minutes: 3,
         tags: ["list-comprehension", "logs", "filtering"],
-        description: "Expressive declarative filtering over streams and log tails.",
+        description:
+          "Expressive declarative filtering over streams and log tails.",
         page: "comprehensions/index.html",
         children: [
           {
@@ -23,11 +25,12 @@ export default [
             difficulty: "Intermediate",
             minutes: 4,
             tags: ["yield", "generators", "memory"],
-            description: "Streaming gigabyte-scale files in constant memory using generator expressions.",
-            page: "comprehensions/generators/index.html"
-          }
-        ]
-      }
-    ]
-  }
+            description:
+              "Streaming gigabyte-scale files in constant memory using generator expressions.",
+            page: "comprehensions/generators/index.html",
+          },
+        ],
+      },
+    ],
+  },
 ];

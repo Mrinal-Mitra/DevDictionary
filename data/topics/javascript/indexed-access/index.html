@@ -1,5 +1,0 @@
-<h2>Compile-Time Role Safety</h2>
-<div class="codeblock" data-lang="typescript"><pre><code>function byRole(hosts: Host[], role: Host["role"]): Host[] {
-  return hosts.filter(h =&gt; h.role === role);
-}
-const dbs = byRole(inventory, "db");   // typo "dB" = compile error</code></pre></div>

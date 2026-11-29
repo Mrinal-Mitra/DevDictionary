@@ -6,8 +6,9 @@ export default [
     difficulty: "Core",
     minutes: 3,
     tags: ["JVM", "OOP", "language"],
-    description: "A short introduction to Java, its JVM runtime, and the core ideas behind the language.",
-    page: "overview/index.html"
+    description:
+      "A short introduction to Java, its JVM runtime, and the core ideas behind the language.",
+    page: "overview/index.html",
   },
   {
     id: "java-oop",
@@ -15,7 +16,8 @@ export default [
     difficulty: "Core",
     minutes: 5,
     tags: ["oop", "classes", "architecture", "solid"],
-    description: "Modeling resilient enterprise domains using encapsulation, inheritance, polymorphism, and abstraction.",
+    description:
+      "Modeling resilient enterprise domains using encapsulation, inheritance, polymorphism, and abstraction.",
     page: "oop/index.html",
     children: [
       {
@@ -24,7 +26,8 @@ export default [
         difficulty: "Beginner",
         minutes: 4,
         tags: ["private", "final", "immutability"],
-        description: "Restricting direct field mutation and enforcing invariants through constructors and methods.",
+        description:
+          "Restricting direct field mutation and enforcing invariants through constructors and methods.",
         page: "oop/encapsulation/index.html",
         children: [
           {
@@ -33,10 +36,11 @@ export default [
             difficulty: "Intermediate",
             minutes: 3,
             tags: ["record", "java17", "dto"],
-            description: "Transparent, shallowly immutable data carriers with compact validation constructors.",
-            page: "oop/encapsulation/records/index.html"
-          }
-        ]
+            description:
+              "Transparent, shallowly immutable data carriers with compact validation constructors.",
+            page: "oop/encapsulation/records/index.html",
+          },
+        ],
       },
       {
         id: "java-oop-polymorphism",
@@ -44,9 +48,10 @@ export default [
         difficulty: "Intermediate",
         minutes: 5,
         tags: ["interface", "sealed", "pattern-matching"],
-        description: "Designing closed algebraic hierarchies with sealed interfaces and exhaustive switch expressions.",
-        page: "oop/polymorphism/index.html"
-      }
-    ]
-  }
+        description:
+          "Designing closed algebraic hierarchies with sealed interfaces and exhaustive switch expressions.",
+        page: "oop/polymorphism/index.html",
+      },
+    ],
+  },
 ];

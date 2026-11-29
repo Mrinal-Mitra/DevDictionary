@@ -1,6 +1,10 @@
 <h2>Protecting Object Invariants</h2>
-<p>Mark fields <code>private final</code> wherever possible so objects are valid upon construction and safe across threads.</p>
-<div class="codeblock" data-lang="java"><pre><code>public class BankAccount {
+<p>
+  Mark fields <code>private final</code> wherever possible so objects are valid
+  upon construction and safe across threads.
+</p>
+<div class="codeblock" data-lang="java">
+  <pre><code>public class BankAccount {
     private final String iban;
     private long balanceCents;
 
@@ -14,4 +18,5 @@
         if (amount &lt;= 0) throw new IllegalArgumentException("Amount must be positive");
         this.balanceCents += amount;
     }
-}</code></pre></div>
+}</code></pre>
+</div>

@@ -1,5 +1,8 @@
 # Adding topics
 
+For the full project guide, including architecture, CSS, JavaScript, themes,
+and troubleshooting, read `../../CODEBASE_GUIDE.md`.
+
 ## Source and contribution provenance
 
 Topic articles and code examples must be original or include the source and

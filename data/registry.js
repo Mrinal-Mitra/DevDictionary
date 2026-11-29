@@ -1,7 +1,7 @@
 import python from "./languages/python.js";
 import { TECHNOLOGIES } from "./languages/technologies.js";
 
-const technologyById = new Map(TECHNOLOGIES.map(item => [item.id, item]));
+const technologyById = new Map(TECHNOLOGIES.map((item) => [item.id, item]));
 
 export const LANGUAGES = [
   technologyById.get("java"),
@@ -19,5 +19,5 @@ export const LANGUAGES = [
   technologyById.get("terraform"),
   technologyById.get("kubernetes"),
   technologyById.get("kafka"),
-  python
+  python,
 ];
