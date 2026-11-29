@@ -2,7 +2,7 @@
 
 Each language has a manifest at `data/topics/<language-id>/tree.js` and one HTML fragment per topic. The shell fetches that fragment into the middle of the page, so the URL stays `#/<topic-id>` and the theme/sidebar stay untouched.
 
-Serve the folder over HTTP (for example `python3 -m http.server`); browsers block `fetch()` on `file://`.
+Serve the folder over HTTP (for example `python3 -m http.server`); browsers block `fetch()` on `file://`. The landing page is `index.html`; the dictionary shell lives at `dictionary.html`.
 
 ## Add a topic
 

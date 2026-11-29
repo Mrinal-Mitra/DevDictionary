@@ -1,87 +1,883 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#070a12" />
-  <title>DevDictionary · Interactive Language & Systems Hub</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/css/tokens.css" />
-  <link rel="stylesheet" href="./assets/css/layout.css" />
-  <link rel="stylesheet" href="./assets/css/components.css" />
-  <script>
-    try {
-      const saved = localStorage.getItem("devdict_theme");
-      if (saved === "light" || saved === "dark") {
-        document.documentElement.dataset.theme = saved;
-      }
-    } catch (e) {}
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevDictionary — Software Engineering, Decoded</title>
+<meta name="description" content="An interactive 3D atlas for learning Java, Python, Rust, JavaScript/TypeScript, Go, shell and infrastructure.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23c8ff4d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS & RESET ============ */
+:root{
+  --bg:#070708; --ink:#f4f4f0; --mut:#9a9aa0; --acc:#c8ff4d;
+  --line:rgba(244,244,240,.12); --card:#0b0b0d;
+  --syne:'Syne',sans-serif; --grot:'Space Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--grot);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.no-scroll{overflow:hidden}
+::selection{background:var(--acc);color:#0a0a0a}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#0a0a0b}
+::-webkit-scrollbar-thumb{background:#232327;border-radius:8px}
+:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+a{color:inherit;text-decoration:none}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+img,svg{display:block}
+.outline{color:var(--ink)}
+@supports(-webkit-text-stroke:2px #000){.outline{color:transparent;-webkit-text-stroke:1.5px var(--ink)}}
+.outline-acc{color:var(--acc)}
+@supports(-webkit-text-stroke:2px #000){.outline-acc{color:transparent;-webkit-text-stroke:1.5px var(--acc)}}
+
+/* ============ GRAIN ============ */
+.grain{position:fixed;inset:-60%;width:220%;height:220%;z-index:120;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/></svg>");
+  animation:grain 7s steps(8) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}12%{transform:translate(-2%,-3%)}25%{transform:translate(3%,2%)}37%{transform:translate(-3%,1%)}50%{transform:translate(2%,-2%)}62%{transform:translate(-1%,3%)}75%{transform:translate(3%,-1%)}87%{transform:translate(-2%,2%)}}
+
+/* ============ CURSOR ============ */
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;z-index:300;pointer-events:none;display:none;border-radius:50%}
+.cursor-dot{width:6px;height:6px;background:var(--acc)}
+.cursor-ring{width:38px;height:38px;border:1px solid rgba(244,244,240,.4);display:none;place-items:center;
+  transition:width .3s,height .3s,background .3s,border-color .3s}
+.cursor-ring .cursor-label{font:700 9px var(--mono);letter-spacing:.12em;color:#0a0a0a;opacity:0;transition:opacity .2s}
+.cursor-ring.is-hover{width:56px;height:56px;border-color:rgba(200,255,77,.7)}
+.cursor-ring.has-label{width:78px;height:78px;background:var(--acc);border-color:var(--acc)}
+.cursor-ring.has-label .cursor-label{opacity:1}
+@media (hover:hover) and (pointer:fine){
+  .cursor-dot{display:block}.cursor-ring{display:grid}
+  body,a,button,.card{cursor:none}
+}
+
+/* ============ PRELOADER ============ */
+.preloader{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex}
+.pre-inner{width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:4vw}
+.pre-top{display:flex;justify-content:space-between;align-items:flex-start}
+.pre-logo{font:800 1.8rem var(--syne);letter-spacing:-.02em}
+.pre-logo span{color:var(--acc)}
+.pre-tag{font:500 .68rem var(--mono);letter-spacing:.18em;color:var(--mut);padding-top:.6rem}
+.pre-bottom{display:flex;justify-content:space-between;align-items:flex-end}
+.pre-note{font:500 .68rem var(--mono);letter-spacing:.18em;color:var(--mut)}
+.pre-count{font:800 clamp(3rem,8vw,5.5rem)/1 var(--syne);color:var(--acc);font-variant-numeric:tabular-nums}
+.pre-bar{height:2px;background:var(--line);margin-top:1.6rem}
+.pre-bar-fill{height:100%;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
+
+/* ============ NAV ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 4vw;transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(7,7,8,.72);backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{font:800 1.35rem var(--syne);letter-spacing:-.02em}
+.logo span{color:var(--acc)}
+.nav-links{display:flex;gap:2.4rem}
+.nav-links a{font:500 .78rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-5px;width:100%;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.65,0,.35,1)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.burger{display:none;flex-direction:column;gap:6px;padding:.6rem}
+.burger span{width:24px;height:1.5px;background:var(--ink);transition:transform .4s,opacity .4s}
+.burger.open span:nth-child(1){transform:translateY(3.7px) rotate(45deg)}
+.burger.open span:nth-child(2){transform:translateY(-3.7px) rotate(-45deg)}
+
+/* ============ MENU OVERLAY ============ */
+.menu{position:fixed;inset:0;z-index:70;background:rgba(7,7,8,.97);backdrop-filter:blur(10px);
+  clip-path:inset(0 0 100% 0);pointer-events:none;display:grid;place-items:center}
+.menu.open{pointer-events:auto}
+.menu-nav{display:flex;flex-direction:column;gap:.4rem}
+.menu-link{display:flex;align-items:baseline;gap:1.2rem;font:800 clamp(1.8rem,8vw,4.8rem)/1.15 var(--syne);text-transform:uppercase;letter-spacing:-.01em;transition:color .3s,transform .3s}
+.menu-link .mi{font:500 .8rem var(--mono);color:var(--acc)}
+.menu-link:hover{color:var(--acc);transform:translateX(10px)}
+.menu-close{position:absolute;top:1.4rem;right:4vw;font:500 .75rem var(--mono);letter-spacing:.16em;color:var(--mut);padding:.6rem}
+.menu-close:hover{color:var(--ink)}
+.menu-foot{position:absolute;bottom:2rem;left:4vw;display:flex;gap:2rem;font:500 .7rem var(--mono);letter-spacing:.14em;color:var(--mut)}
+
+/* ============ BUTTONS ============ */
+.btn{position:relative;display:inline-flex;align-items:center;gap:.7rem;overflow:hidden;border-radius:999px;
+  padding:1.05rem 2.1rem;font:600 .8rem var(--grot);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.btn span{position:relative;z-index:1;transition:color .35s}
+.btn-acc{background:var(--acc);color:#0a0a0a}
+.btn-acc::after{content:'';position:absolute;inset:0;background:var(--ink);border-radius:inherit;transform:translateY(101%);transition:transform .45s cubic-bezier(.65,0,.35,1)}
+.btn-acc:hover::after{transform:translateY(0)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);transition:border-color .35s,background .35s}
+.btn-ghost:hover{border-color:rgba(244,244,240,.5);background:rgba(244,244,240,.04)}
+.btn-sm{padding:.72rem 1.4rem;font-size:.7rem}
+
+/* ============ HERO ============ */
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;position:relative;padding:110px 4vw 8vh}
+.hero-inner{width:100%}
+.h1{font:800 clamp(1.5rem,7.5vw,8rem)/0.95 var(--syne);text-transform:uppercase;letter-spacing:-.02em}
+.hl{display:block;overflow:hidden;padding-right:.1em}
+.ri{display:block}
+.acc{color:var(--acc)}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:3rem;margin-top:3.2rem}
+.hero-left{max-width:580px}
+.hero-sub{color:var(--mut);font-size:1.02rem;line-height:1.75;font-weight:300}
+.hero-cta{display:flex;gap:1rem;margin-top:2.2rem;flex-wrap:wrap}
+.hero-meta{display:flex;flex-direction:column;gap:.5rem;text-align:right;font:500 .7rem var(--mono);letter-spacing:.16em;color:var(--mut)}
+.hero-meta b{color:var(--acc);font-weight:500}
+.scroll-cue{position:absolute;left:50%;bottom:2rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.scroll-cue p{font:500 .62rem var(--mono);letter-spacing:.3em;color:var(--mut)}
+.cue-line{width:1px;height:52px;background:var(--line);position:relative;overflow:hidden}
+.cue-line::after{content:'';position:absolute;inset:0;background:var(--acc);animation:cue 1.9s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes cue{0%{transform:translateY(-101%)}55%,100%{transform:translateY(101%)}}
+
+/* ============ MARQUEE ============ */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:1.4rem 0;background:rgba(7,7,8,.5)}
+.mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-set{display:flex;align-items:center;flex-shrink:0}
+.mq-set span{font:800 clamp(1.8rem,4.5vw,4rem)/1 var(--syne);text-transform:uppercase;letter-spacing:-.01em;padding:0 1.6rem;white-space:nowrap}
+.mq-set i{font:700 clamp(.9rem,1.8vw,1.4rem) var(--mono);color:var(--acc);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ============ SHARED SECTION ============ */
+section{padding:clamp(6rem,14vh,10rem) 4vw;position:relative}
+.shead{margin-bottom:4rem}
+.kicker{display:inline-block;font:500 .72rem var(--mono);letter-spacing:.22em;color:var(--acc);margin-bottom:1.3rem;text-transform:uppercase}
+.h2{font:700 clamp(2.3rem,5.6vw,4.4rem)/1.04 var(--syne);text-transform:uppercase;letter-spacing:-.01em}
+
+/* ============ STATEMENT ============ */
+.statement{padding-block:clamp(8rem,20vh,14rem)}
+.stmt{font:600 clamp(1.7rem,4.2vw,3.3rem)/1.3 var(--syne);max-width:1080px;letter-spacing:-.01em}
+.stmt .w{display:inline-block;overflow:hidden;vertical-align:top;margin-right:.28em}
+.stmt .wi{display:inline-block}
+.stmt-acc{color:var(--acc)}
+
+/* ============ TOPIC CARDS ============ */
+.topics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:1rem}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:1.8rem;min-height:320px;will-change:transform;transition:border-color .4s,box-shadow .4s;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c) 13%,transparent),transparent 65%);opacity:0;transition:opacity .45s;pointer-events:none}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.card:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 30px 70px -35px color-mix(in srgb,var(--c) 30%,transparent)}
+.card:hover::before{opacity:1}
+.card:hover::after{transform:scaleX(1)}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.card-num{font:700 .78rem var(--mono);color:var(--mut)}
+.card-tag{font:500 .6rem var(--mono);letter-spacing:.18em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.35rem .7rem}
+.card-icon{width:54px;height:54px;border:1px solid var(--line);border-radius:13px;display:grid;place-items:center;margin:1.6rem 0 1.3rem;color:var(--c);background:rgba(255,255,255,.02)}
+.card h3{font:700 1.5rem var(--syne);letter-spacing:-.01em}
+.card p{color:var(--mut);font-size:.92rem;line-height:1.65;margin-top:.7rem;font-weight:300}
+.card-meta{margin-top:auto;padding-top:1.3rem;border-top:1px solid var(--line);display:flex;gap:.8rem;align-items:center;font:500 .66rem var(--mono);letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.card-meta i,.pg-meta i{color:var(--acc);font-style:normal}
+.card-arrow{position:absolute;top:1.6rem;right:1.7rem;color:var(--c);opacity:0;transform:translate(-6px,6px);transition:opacity .35s,transform .35s}
+.card:hover .card-arrow{opacity:1;transform:translate(0,0)}
+.topics-grid .card:nth-child(3n-1){margin-top:2.6rem}
+
+/* ============ PLAYGROUND ============ */
+.playground .pg-wrap{display:grid;grid-template-columns:1fr 1.35fr;gap:4rem;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2.2rem}
+.chip{font:500 .74rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:.7rem 1.25rem;border:1px solid var(--line);border-radius:999px;color:var(--mut);transition:all .35s}
+.chip:hover{color:var(--ink);border-color:rgba(244,244,240,.4)}
+.chip.active{background:var(--c);border-color:transparent;color:#0b0b0c;font-weight:700}
+.pg-title{font:700 clamp(1.9rem,3.4vw,2.7rem)/1.1 var(--syne);letter-spacing:-.01em}
+.pg-desc{color:var(--mut);line-height:1.7;max-width:54ch;margin-top:1.1rem;font-weight:300;font-size:.98rem}
+.pg-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0 1.3rem}
+.pg-tags span{font:500 .66rem var(--mono);letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:.45rem .85rem;color:var(--mut)}
+.pg-meta{font:500 .7rem var(--mono);letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+.pg-link{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.8rem;font:700 .76rem var(--mono);letter-spacing:.18em;color:var(--acc);text-transform:uppercase;position:relative}
+.pg-link::after{content:'';position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:right;transition:transform .4s cubic-bezier(.65,0,.35,1)}
+.pg-link:hover::after{transform:scaleX(1);transform-origin:left}
+.pg-link svg{transition:transform .3s}
+.pg-link:hover svg{transform:translate(3px,-3px)}
+.pg-stage{position:relative;height:clamp(440px,64vh,660px);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 120% at 50% 8%,#0e0e12,#08080a);touch-action:none}
+#pgCanvas{position:absolute;inset:0;width:100%;height:100%}
+.corner{position:absolute;width:16px;height:16px;border:0 solid var(--acc);opacity:.85}
+.c-tl{top:12px;left:12px;border-top-width:1px;border-left-width:1px}
+.c-tr{top:12px;right:12px;border-top-width:1px;border-right-width:1px}
+.c-bl{bottom:12px;left:12px;border-bottom-width:1px;border-left-width:1px}
+.c-br{bottom:12px;right:12px;border-bottom-width:1px;border-right-width:1px}
+.pg-label{position:absolute;font:500 .62rem var(--mono);letter-spacing:.2em;color:var(--mut);display:flex;align-items:center;gap:.6rem;text-transform:uppercase}
+.l-tl{top:1.4rem;left:2.4rem}.l-tr{top:1.4rem;right:2.4rem}.l-bl{bottom:1.4rem;left:2.4rem}.l-br{bottom:1.4rem;right:2.4rem}
+.pg-label b{color:var(--ink);font-weight:500}
+.pg-dot{width:9px;height:9px;border-radius:50%;background:#f89820;display:inline-block;transition:background .5s}
+
+/* ============ PATH ============ */
+.path{position:relative;padding-left:3rem}
+.path-track,.path-fill{position:absolute;left:0;top:0;bottom:0;width:1px}
+.path-track{background:var(--line)}
+.path-fill{background:var(--acc);transform:scaleY(0);transform-origin:top}
+.phase{display:grid;grid-template-columns:110px 1fr auto;gap:2rem;align-items:start;padding:2.4rem 0;border-top:1px solid var(--line)}
+.phase:last-child{border-bottom:1px solid var(--line)}
+.ph-num{font:700 1rem var(--mono);color:var(--acc);padding-top:.4rem}
+.phase h3{font:700 1.7rem var(--syne);letter-spacing:-.01em;text-transform:uppercase}
+.phase p{color:var(--mut);line-height:1.7;margin-top:.6rem;max-width:62ch;font-weight:300;font-size:.95rem}
+.ph-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem}
+.ph-chips span{font:500 .62rem var(--mono);letter-spacing:.14em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem}
+.ph-dur{font:500 .68rem var(--mono);letter-spacing:.16em;color:var(--mut);padding-top:.6rem;white-space:nowrap}
+
+/* ============ STATS ============ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.stat{border-left:1px solid var(--line);padding-left:1.6rem}
+.stat-num{font:800 clamp(2.4rem,5.5vw,4.6rem)/1 var(--syne);letter-spacing:-.02em}
+.stat-num em{font:700 .45em var(--mono);color:var(--acc);font-style:normal;vertical-align:.5em;margin-left:.15em}
+.stat-label{font:500 .64rem var(--mono);letter-spacing:.2em;color:var(--mut);margin-top:1rem;text-transform:uppercase}
+
+/* ============ CTA ============ */
+.cta{text-align:center;padding-block:clamp(8rem,20vh,15rem)}
+.cta .h2{font-size:clamp(3rem,10vw,8.5rem)}
+.cta-note{font:500 .68rem var(--mono);letter-spacing:.24em;color:var(--mut);margin-top:1.6rem;text-transform:uppercase}
+.cta .btn{margin-top:3rem}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:5rem 4vw 2rem;position:relative;z-index:1;background:rgba(7,7,8,.6)}
+.foot-word{font:800 clamp(1.2rem,6.4vw,7rem)/0.9 var(--syne);text-transform:uppercase;letter-spacing:-.02em;user-select:none;transition:color .5s}
+.foot-word:hover{color:var(--acc)}
+@supports(-webkit-text-stroke:2px #000){.foot-word{color:transparent;-webkit-text-stroke:1px rgba(244,244,240,.25)}.foot-word:hover{color:var(--acc);-webkit-text-stroke:1px transparent}}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin:4.5rem 0}
+.foot-brand p{color:var(--mut);font-weight:300;line-height:1.7;max-width:34ch;font-size:.9rem;margin-top:1rem}
+.foot-col h4{font:500 .66rem var(--mono);letter-spacing:.22em;color:var(--mut);margin-bottom:1.2rem;text-transform:uppercase}
+.foot-col a{display:block;color:var(--ink);font-size:.92rem;padding:.3rem 0;font-weight:300;transition:color .3s,transform .3s}
+.foot-col a:hover{color:var(--acc);transform:translateX(4px)}
+.foot-bottom{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:1.6rem;font:500 .66rem var(--mono);letter-spacing:.14em;color:var(--mut)}
+.foot-bottom b{color:var(--acc);font-weight:500}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1024px){
+  .topics-grid{grid-template-columns:repeat(2,1fr)}
+  .topics-grid .card:nth-child(3n-1){margin-top:0}
+  .topics-grid .card:nth-child(even){margin-top:2.2rem}
+  .playground .pg-wrap{grid-template-columns:1fr;gap:2.6rem}
+  .pg-stage{height:56vh;order:-1}
+  .stats-grid{grid-template-columns:repeat(2,1fr);row-gap:3rem}
+}
+@media(max-width:900px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .scroll-cue{display:none}
+  .hero-row{flex-direction:column;align-items:flex-start}
+  .hero-meta{text-align:left}
+  .phase{grid-template-columns:1fr;gap:.6rem}
+  .ph-dur{padding-top:0}
+}
+@media(max-width:640px){
+  .nav-right .btn{display:none}
+  .topics-grid{grid-template-columns:1fr}
+  .topics-grid .card:nth-child(even){margin-top:0}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .foot-brand{grid-column:1/-1}
+  .path{padding-left:1.6rem}
+}
+</style>
 </head>
-<body>
-  <div id="progress" aria-hidden="true"></div>
-  <div id="bgTint" aria-hidden="true"></div>
-  <canvas id="bg3d" aria-hidden="true"></canvas>
-  <div id="overlay"></div>
+<body class="no-scroll">
 
-  <header class="topbar">
-    <div class="tb-left">
-      <button id="menuBtn" class="icon-btn" aria-label="Toggle navigation">☰</button>
-      <a href="#/" class="brand">
-        <span class="brand-dot"></span>
-        <span>DevDictionary</span>
-      </a>
+<!-- CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"><span class="cursor-label" id="cursorLabel">VIEW</span></div>
+
+<!-- GRAIN -->
+<div class="grain"></div>
+
+<!-- PRELOADER -->
+<div class="preloader" id="preloader">
+  <div class="pre-inner">
+    <div class="pre-top">
+      <div class="pre-logo">DevDictionary<span>.</span></div>
+      <div class="pre-tag">SOFTWARE ENGINEERING — DECODED</div>
     </div>
-    <div class="tb-right">
-      <button id="searchBtn" class="search-pill" type="button">
-        <span>Search topics, modules, tags…</span>
-        <kbd id="searchKbd">Ctrl K</kbd>
-      </button>
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle Light/Dark Theme">◐</button>
+    <div>
+      <div class="pre-bottom">
+        <span class="pre-note">LOADING THE ATLAS</span>
+        <span class="pre-count" id="preCount">000</span>
+      </div>
+      <div class="pre-bar"><div class="pre-bar-fill" id="preBar"></div></div>
     </div>
-  </header>
+  </div>
+</div>
+<noscript><style>.preloader,.grain{display:none}</style></noscript>
 
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sb-head">
-        <span>KNOWLEDGE TREE</span>
-        <span id="cnt" class="sb-cnt">0 topics</span>
-      </div>
-      <nav id="topicList" class="nav-tree" aria-label="Topics"></nav>
-      <div class="sb-foot">
-        <span>DevDictionary · <span id="year"></span></span>
-      </div>
-    </aside>
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a class="logo" href="#top" data-scroll>DevDictionary<span>.</span></a>
+  <nav class="nav-links">
+    <a href="#topics" data-scroll>Topics</a>
+    <a href="#statement" data-scroll>Why DevDictionary</a>
+  </nav>
+  <div class="nav-right">
+    <a class="btn btn-ghost btn-sm" href="dictionary.html" data-magnet><span>Open dictionary</span></a>
+    <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
 
-    <main class="stage">
-      <article id="page" class="page">
-        <div id="wmark" class="wmark" aria-hidden="true">Java</div>
-        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
-        <div id="metaRow" class="meta-row"></div>
-        <h1 id="topicTitle" class="topic-title">Loading…</h1>
-        <p id="lede" class="lede"></p>
-        <div id="article" class="article"></div>
-        <div id="subModules" class="sub-modules"></div>
-        <nav id="pager" class="pager" aria-label="Pagination"></nav>
+<!-- MENU OVERLAY -->
+<div class="menu" id="menu">
+  <button class="menu-close" id="menuClose">CLOSE ✕</button>
+  <nav class="menu-nav">
+    <a class="menu-link" href="#topics" data-scroll><span class="mi">01</span>Topics</a>
+    <a class="menu-link" href="#statement" data-scroll><span class="mi">02</span>Manifesto</a>
+    <a class="menu-link" href="#cta" data-scroll><span class="mi">03</span>Start</a>
+  </nav>
+  <div class="menu-foot">
+    <span>EST. 2025</span><span>WEBGL NATIVE</span><span>NO FRAMEWORKS</span>
+  </div>
+</div>
+
+<main>
+  <!-- FIXED 3D BACKGROUND -->
+  <canvas id="bg3d"></canvas>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <h1 class="h1">
+        <span class="hl"><span class="ri">Software</span></span>
+        <span class="hl"><span class="ri outline">Engineering</span></span>
+        <span class="hl"><span class="ri">Decoded<span class="acc">.</span></span></span>
+      </h1>
+      <div class="hero-row">
+        <div class="hero-left">
+          <p class="hero-sub">An interactive 3D atlas of the craft — from Java and Python to Rust, TypeScript, Go and infrastructure. Taught through things you can rotate, break and rebuild. Built for engineers who want judgment, not just syntax.</p>
+          <div class="hero-cta">
+            <a class="btn btn-acc" href="dictionary.html" data-magnet><span>Open the dictionary</span></a>
+            <a class="btn btn-ghost" href="#topics" data-scroll data-magnet><span>Browse topics</span></a>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <span>DEVDICTIONARY — <b>v1.0</b></span>
+          <span>RENDERED IN <b>WEBGL</b> / 60FPS</span>
+          <span><b>5</b> TRACKS // <b>14</b> TOPICS</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue"><p>SCROLL</p><div class="cue-line"></div></div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="mq-track">
+      <div class="mq-set"><span>Java</span><i>//</i><span class="outline">Python</span><i>//</i><span>Rust</span><i>//</i><span class="outline">TypeScript</span><i>//</i><span>Go</span><i>//</i><span class="outline">Shell</span><i>//</i><span>Docker</span><i>//</i><span class="outline">HTTP/2</span><i>//</i></div>
+      <div class="mq-set" aria-hidden="true"><span>Java</span><i>//</i><span class="outline">Python</span><i>//</i><span>Rust</span><i>//</i><span class="outline">TypeScript</span><i>//</i><span>Go</span><i>//</i><span class="outline">Shell</span><i>//</i><span>Docker</span><i>//</i><span class="outline">HTTP/2</span><i>//</i></div>
+    </div>
+  </div>
+
+  <!-- STATEMENT -->
+  <section class="statement" id="statement">
+    <p class="stmt" id="statement-text">
+      <span class="stmt-plain">Most tutorials teach you syntax. We teach you </span>
+      <span class="stmt-acc">judgment</span>
+      <span class="stmt-plain"> — the trade-offs, the failure modes, and the decisions that </span>
+      <span class="stmt-acc">survive production.</span>
+    </p>
+  </section>
+
+  <!-- TOPICS -->
+  <section id="topics">
+    <div class="shead" data-reveal>
+      <span class="kicker">Topics</span>
+      <h2 class="h2">Five tracks.<br><span class="outline">One craft.</span></h2>
+    </div>
+    <div class="topics-grid">
+
+      <article class="card" data-topic="0" data-cursor="OPEN" style="--c:#f97316" data-reveal>
+        <div class="card-top"><span class="card-num">/01</span><span class="card-tag">FOUNDATION</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 10h11v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M15 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3.5c0 1-1 1.5-1 2.5M12 3.5c0 1-1 1.5-1 2.5"/></svg></div>
+        <h3>Java</h3>
+        <p>Objects, records, and sealed types. Model domains with invariants the compiler and the JVM can enforce.</p>
+        <div class="card-meta"><span>4 topics</span><i>//</i><span>Core → Pro</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
       </article>
 
-      <aside id="tocRail" class="toc-rail hide" aria-label="On this page">
-        <p class="toc-head">ON THIS PAGE</p>
-        <div id="tocList" class="toc-list"></div>
-      </aside>
-    </main>
-  </div>
+      <article class="card" data-topic="1" data-cursor="OPEN" style="--c:#10b981" data-reveal>
+        <div class="card-top"><span class="card-num">/02</span><span class="card-tag">SCRIPTING</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg></div>
+        <h3>Python</h3>
+        <p>Comprehensions and lazy generators. Filter log tails and stream large files without blowing up memory.</p>
+        <div class="card-meta"><span>2 topics</span><i>//</i><span>Beginner → Intermediate</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
+      </article>
 
-  <!-- Command Palette -->
-  <div id="palette" class="pal-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="pal-box">
-      <input id="palInput" class="pal-input" type="text" placeholder="Type a language, module, or 'theme'…" autocomplete="off" />
-      <div id="palList" class="pal-list"></div>
+      <article class="card" data-topic="2" data-cursor="OPEN" style="--c:#f43f5e" data-reveal>
+        <div class="card-top"><span class="card-num">/03</span><span class="card-tag">MEMORY</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></div>
+        <h3>Rust</h3>
+        <p>Ownership and borrowing. Read heap collections safely without copying or a garbage collector.</p>
+        <div class="card-meta"><span>1 topic</span><i>//</i><span>Core</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
+      </article>
+
+      <article class="card" data-topic="3" data-cursor="OPEN" style="--c:#3b82f6" data-reveal>
+        <div class="card-top"><span class="card-num">/04</span><span class="card-tag">WEB &amp; TYPES</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H7a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-2"/></svg></div>
+        <h3>JavaScript &amp; TypeScript</h3>
+        <p>Async pipelines, indexed access types, and named capture groups. Parse real payloads with compile-time safety.</p>
+        <div class="card-meta"><span>3 topics</span><i>//</i><span>Beginner → Intermediate</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
+      </article>
+
+      <article class="card" data-topic="4" data-cursor="OPEN" style="--c:#06b6d4" data-reveal>
+        <div class="card-top"><span class="card-num">/05</span><span class="card-tag">SYSTEMS</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5 12 3l9 2.5-9 2.5z"/><path d="M3 12l9 2.5L21 12"/><path d="M3 18.5 12 21l9-2.5"/></svg></div>
+        <h3>Go, Shell &amp; Infrastructure</h3>
+        <p>Goroutines, remote restarts, HTTP caching, and multi-stage images. The glue that ships and keeps services alive.</p>
+        <div class="card-meta"><span>4 topics</span><i>//</i><span>Core → Intermediate</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
+      </article>
+
+      <a class="card" href="dictionary.html" data-cursor="ENTER" style="--c:#c8ff4d" data-reveal>
+        <div class="card-top"><span class="card-num">/06</span><span class="card-tag">ALL TRACKS</span></div>
+        <div class="card-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Browse the dictionary</h3>
+        <p>Every track, nested module, and code example in one searchable place. Jump straight to the topic you need.</p>
+        <div class="card-meta"><span>14 topics</span><i>//</i><span>5 tracks</span></div>
+        <div class="card-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- PLAYGROUND -->
+  <section class="playground" id="playground">
+    <div class="shead" data-reveal>
+      <!-- <span class="kicker">// 02 — The Lab</span> -->
+      <h2 class="h2">Don't read concepts.<br><span class="outline">Touch them.</span></h2>
+    </div>
+    <div class="pg-wrap">
+      <div class="pg-info" data-reveal>
+        <div class="chips" id="pgChips">
+          <button class="chip" data-i="0" style="--c:#f97316">Java</button>
+          <button class="chip" data-i="1" style="--c:#10b981">Python</button>
+          <button class="chip" data-i="2" style="--c:#f43f5e">Rust</button>
+          <button class="chip" data-i="3" style="--c:#3b82f6">TypeScript</button>
+          <button class="chip" data-i="4" style="--c:#06b6d4">Systems</button>
+        </div>
+        <h3 class="pg-title" id="pgTitle">Java</h3>
+        <p class="pg-desc" id="pgDesc">Objects, records, and sealed types. Model domains with invariants the compiler and the JVM can enforce.</p>
+        <div class="pg-tags" id="pgTags"><span>OOP</span><span>Records</span><span>Sealed</span><span>Immutability</span></div>
+        <p class="pg-meta" id="pgMeta">4 TOPICS <i>//</i> CORE → PRO</p>
+        <a class="pg-link" id="pgLink" href="dictionary.html#/java-oop">Enter module <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M17 7H9M17 7v8"/></svg></a>
+      </div>
+      <div class="pg-stage" id="pgStage" data-cursor="DRAG" data-reveal>
+        <canvas id="pgCanvas"></canvas>
+        <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+        <span class="pg-label l-tl">INTERACTIVE OBJECT</span>
+        <span class="pg-label l-tr"><i class="pg-dot" id="pgDot"></i><b id="pgHex">#F89820</b></span>
+        <span class="pg-label l-bl"><b id="pgIndex">01</b> / 05</span>
+        <span class="pg-label l-br">DRAG TO ROTATE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <div data-reveal>
+      <span class="kicker">Begin</span>
+      <h2 class="h2">Ready to<br><span class="outline-acc">decode?</span></h2>
+      <a class="btn btn-acc" href="dictionary.html" data-magnet><span>Start learning — free</span></a>
+      <p class="cta-note">No paywall. No sign-up. Just topics.</p>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-word" data-reveal>DevDictionary<span class="acc">.</span></div>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="logo" href="#top" data-scroll>DevDictionary<span>.</span></a>
+      <p>An interactive 3D atlas of software engineering. Learn the judgment behind the code — from Java and Python to Rust, TypeScript, Go and infrastructure.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Learn</h4>
+      <a href="dictionary.html#/java-oop">Java</a><a href="dictionary.html#/python-comprehensions">Python</a><a href="dictionary.html#/rust-borrowing">Rust</a><a href="dictionary.html#/js-async-pipelines">JavaScript &amp; TypeScript</a><a href="dictionary.html#/go-goroutines">Go &amp; Infrastructure</a>
+    </div>
+    <div class="foot-col">
+      <h4>Site</h4>
+      <a href="#playground" data-scroll>The Lab</a><a href="#statement" data-scroll>Manifesto</a>
     </div>
   </div>
+  <div class="foot-bottom">
+    <span>© <span id="year">2025</span> DevDictionary — CRAFTED IN RAW <b>WEBGL</b></span>
+    <span>LOCAL TIME — <b id="clock">00:00:00</b></span>
+    <span><a href="#top" data-scroll>BACK TO TOP ↑</a></span>
+  </div>
+</footer>
 
-  <script type="module" src="./assets/js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<script>
+/* ================= SETUP ================= */
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+const $  = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const finePointer = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+/* ================= TOPIC DATA (single source of truth) ================= */
+const TOPICS = [
+  { name:'Java', hex:'#f97316', three:0xf97316, topics:4, level:'Core → Pro', tags:['OOP','Records','Sealed Types','Immutability'],
+    desc:'Objects, records, and sealed types. Model domains with invariants the compiler and the JVM can enforce.',
+    url:'dictionary.html#/java-oop',
+    geo:() => new THREE.TorusKnotGeometry(1.7,.5,220,28) },
+  { name:'Python', hex:'#10b981', three:0x10b981, topics:2, level:'Beginner → Intermediate', tags:['Comprehensions','Generators','Logs','Memory'],
+    desc:'Comprehensions and lazy generators. Filter log tails and stream large files without blowing up memory.',
+    url:'dictionary.html#/python-comprehensions',
+    geo:() => new THREE.IcosahedronGeometry(2.3,1) },
+  { name:'Rust', hex:'#f43f5e', three:0xf43f5e, topics:1, level:'Core', tags:['Ownership','Borrowing','References','Safety'],
+    desc:'Ownership and borrowing. Read heap collections safely without copying or a garbage collector.',
+    url:'dictionary.html#/rust-borrowing',
+    geo:() => new THREE.OctahedronGeometry(2.5) },
+  { name:'JavaScript & TypeScript', hex:'#3b82f6', three:0x3b82f6, topics:3, level:'Beginner → Intermediate', tags:['Async','TypeScript','Regex','Fetch'],
+    desc:'Async pipelines, indexed access types, and named capture groups. Parse real payloads with compile-time safety.',
+    url:'dictionary.html#/js-async-pipelines',
+    geo:() => new THREE.DodecahedronGeometry(2.3) },
+  { name:'Go, Shell & Infrastructure', hex:'#06b6d4', three:0x06b6d4, topics:4, level:'Core → Intermediate', tags:['Go','Bash','HTTP/2','Docker'],
+    desc:'Goroutines, remote restarts, HTTP caching, and multi-stage images. The glue that ships and keeps services alive.',
+    url:'dictionary.html#/go-goroutines',
+    geo:() => new THREE.TorusGeometry(1.9,.6,20,72) },
+];
+
+/* ================= PRELOADER + HERO INTRO ================= */
+const preCount = $('#preCount'), preBar = $('#preBar');
+const load = { v: 0 };
+const preTl = gsap.timeline();
+preTl
+  .from('.pre-logo, .pre-tag, .pre-bottom, .pre-bar', { opacity:0, y:24, stagger:.08, duration:.7, ease:'power3.out' })
+  .to(load, { v:100, duration:1.7, ease:'power2.inOut', onUpdate(){
+      const n = Math.round(load.v);
+      preCount.textContent = String(n).padStart(3,'0');
+      gsap.set(preBar, { scaleX: n/100 });
+  }}, '-=.2')
+  .to('#preloader', { yPercent:-100, duration:1, ease:'power4.inOut' }, '+=.2')
+  .add(() => { document.body.classList.remove('no-scroll'); heroIntro(); }, '-=.5')
+  .set('#preloader', { display:'none' });
+
+function heroIntro(){
+  const tl = gsap.timeline({ defaults:{ ease:'power4.out' } });
+  tl.from('.nav', { y:-26, opacity:0, duration:.9 }, 0)
+    .from('.h1 .ri', { yPercent:118, duration:1.15, stagger:.12 }, .05)
+    .from('.hero-sub', { y:34, opacity:0, duration:.9 }, .55)
+    .from('.hero-cta .btn', { y:26, opacity:0, stagger:.09, duration:.7 }, .7)
+    .from('.hero-meta span', { y:18, opacity:0, stagger:.07, duration:.6 }, .8)
+    .from('.scroll-cue', { opacity:0, duration:.8 }, 1);
+}
+
+/* ================= NAV / MENU ================= */
+addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 40), { passive:true });
+
+let menuOpen = false;
+const menuTl = gsap.timeline({ paused:true })
+  .to('.menu', { clipPath:'inset(0% 0 0% 0)', duration:.85, ease:'power4.inOut' })
+  .from('.menu-link', { y:90, opacity:0, stagger:.07, duration:.6, ease:'power3.out' }, '-=.3')
+  .from('.menu-foot span', { opacity:0, y:16, stagger:.05, duration:.45 }, '-=.4');
+
+function toggleMenu(force){
+  menuOpen = force !== undefined ? force : !menuOpen;
+  $('#menu').classList.toggle('open', menuOpen);
+  $('#burger').classList.toggle('open', menuOpen);
+  document.body.classList.toggle('no-scroll', menuOpen);
+  menuOpen ? menuTl.timeScale(1).play() : menuTl.timeScale(1.5).reverse();
+}
+ $('#burger').addEventListener('click', () => toggleMenu());
+ $('#menuClose').addEventListener('click', () => toggleMenu(false));
+
+/* ================= SMOOTH ANCHORS ================= */
+$$('[data-scroll]').forEach(el => el.addEventListener('click', e => {
+  e.preventDefault();
+  const href = el.getAttribute('href');
+  if (menuOpen) toggleMenu(false);
+  gsap.to(window, { scrollTo:{ y: href === '#top' ? 0 : href, offsetY: href === '#top' ? 0 : 64 }, duration:1.15, ease:'power3.inOut' });
+}));
+
+/* ================= CUSTOM CURSOR ================= */
+if (finePointer){
+  const dot = $('#cursorDot'), ring = $('#cursorRing'), label = $('#cursorLabel');
+  gsap.set([dot, ring], { xPercent:-50, yPercent:-50 });
+  const dX = gsap.quickTo(dot,'x',{duration:.12,ease:'power3'}), dY = gsap.quickTo(dot,'y',{duration:.12,ease:'power3'});
+  const rX = gsap.quickTo(ring,'x',{duration:.45,ease:'power3'}), rY = gsap.quickTo(ring,'y',{duration:.45,ease:'power3'});
+  addEventListener('mousemove', e => { dX(e.clientX); dY(e.clientY); rX(e.clientX); rY(e.clientY); });
+  document.addEventListener('mouseover', e => {
+    const lab = e.target.closest('[data-cursor]');
+    const act = e.target.closest('a, button');
+    ring.classList.toggle('has-label', !!lab);
+    ring.classList.toggle('is-hover', !!(act || lab));
+    if (lab) label.textContent = lab.dataset.cursor;
+  });
+}
+
+/* ================= MAGNETIC BUTTONS ================= */
+if (finePointer) $$('[data-magnet]').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    gsap.to(el, { x:(e.clientX - r.left - r.width/2)*.35, y:(e.clientY - r.top - r.height/2)*.35, duration:.4, ease:'power3.out' });
+  });
+  el.addEventListener('mouseleave', () => gsap.to(el, { x:0, y:0, duration:.7, ease:'elastic.out(1,.45)' }));
+});
+
+/* ================= HERO 3D SCENE ================= */
+let heroRenderer, heroScene, heroCam, hero, ring, ring2, floaters = [], sats = [];
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+const bgCanvas = $('#bg3d');
+
+try {
+  heroRenderer = new THREE.WebGLRenderer({ canvas:bgCanvas, antialias:true, alpha:true });
+  heroRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  heroScene = new THREE.Scene();
+  heroScene.fog = new THREE.FogExp2(0x050506, .045);
+  heroCam = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 100);
+  heroCam.position.set(0, 0, 13);
+
+  const l1 = new THREE.PointLight(0xc8ff4d, 1.5, 60); l1.position.set(6, 5, 8);  heroScene.add(l1);
+  const l2 = new THREE.PointLight(0x7b5cff, 1.3, 60); l2.position.set(-8, -4, 6); heroScene.add(l2);
+  heroScene.add(new THREE.AmbientLight(0xffffff, .25));
+
+  // Central artifact
+  hero = new THREE.Group();
+  const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(3.1, 1),
+    new THREE.MeshStandardMaterial({ color:0x101014, metalness:.6, roughness:.32, flatShading:true }));
+  const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(3.16, 1),
+    new THREE.MeshBasicMaterial({ color:0xc8ff4d, wireframe:true, transparent:true, opacity:.26 }));
+  hero.add(ico, wire);
+
+  // Orbit rings + satellites
+  const mkRing = (r, col, op) => new THREE.Mesh(new THREE.TorusGeometry(r, .025, 8, 140),
+    new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:op }));
+  ring = mkRing(4.7, 0xffffff, .22); ring.rotation.x = Math.PI/2.4; hero.add(ring);
+  ring2 = mkRing(3.6, 0xc8ff4d, .28); ring2.rotation.x = Math.PI/1.7; ring2.scale.setScalar(.92); hero.add(ring2);
+  for (let i = 0; i < 3; i++){
+    const s = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 16),
+      new THREE.MeshBasicMaterial({ color: i ? 0xffffff : 0xc8ff4d }));
+    s.userData.a = i * 2.094;
+    sats.push(s); ring.add(s);
+  }
+  hero.position.set(3.2, 1.1, 0);
+  heroScene.add(hero);
+
+  // Starfields
+  const mkStars = (n, spread, color, size) => {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(n*3);
+    for (let i = 0; i < n*3; i++) pos[i] = (Math.random()*2 - 1) * spread;
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ color, size, transparent:true, opacity:.8 }));
+  };
+  heroScene.add(mkStars(900, 42, 0xffffff, .05));
+  heroScene.add(mkStars(280, 42, 0xc8ff4d, .07));
+
+  // Drifting wireframe debris
+  const debris = [new THREE.OctahedronGeometry(.7), new THREE.TetrahedronGeometry(.75),
+                  new THREE.TorusGeometry(.5,.18,10,24), new THREE.BoxGeometry(.7,.7,.7)];
+  for (let i = 0; i < 14; i++){
+    const m = new THREE.Mesh(debris[i % 4],
+      new THREE.MeshBasicMaterial({ color: i % 3 ? 0x8a8a93 : 0xc8ff4d, wireframe:true, transparent:true, opacity:.32 }));
+    m.position.set((Math.random()*2-1)*16, (Math.random()*2-1)*10, -Math.random()*14 - 2);
+    m.rotation.set(Math.random()*3, Math.random()*3, Math.random()*3);
+    m.userData = { r:.002 + Math.random()*.006, off:Math.random()*Math.PI*2 };
+    heroScene.add(m); floaters.push(m);
+  }
+
+  function sizeHero(){
+    heroRenderer.setSize(innerWidth, innerHeight);
+    heroCam.aspect = innerWidth/innerHeight;
+    heroCam.updateProjectionMatrix();
+  }
+  sizeHero();
+  addEventListener('resize', sizeHero);
+
+  addEventListener('pointermove', e => {
+    tmx = e.clientX/innerWidth*2 - 1;
+    tmy = e.clientY/innerHeight*2 - 1;
+  });
+} catch(err){ console.warn('WebGL unavailable:', err); }
+
+/* ================= PLAYGROUND 3D SCENE ================= */
+let pgRenderer, pgScene, pgCam, pgAccent, pgActive = false;
+const pg = { idx:-1, spin:null, obj:null, mesh:null, wire:null, vx:0, vy:0 };
+const pgStage = $('#pgStage');
+
+function buildTopicObject(i){
+  const t = TOPICS[i];
+  const geo  = t.geo();
+  const mat  = new THREE.MeshStandardMaterial({ color:t.three, flatShading:true, metalness:.5, roughness:.3 });
+  const mesh = new THREE.Mesh(geo, mat);
+  const wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:t.three, wireframe:true, transparent:true, opacity:.3 }));
+  wire.scale.setScalar(1.003);
+  const g = new THREE.Group(); g.add(mesh, wire);
+  return { g, mesh, wire };
+}
+
+try {
+  pgRenderer = new THREE.WebGLRenderer({ canvas:$('#pgCanvas'), antialias:true, alpha:true });
+  pgRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  pgScene = new THREE.Scene();
+  pgCam = new THREE.PerspectiveCamera(45, 1, .1, 100);
+  pgCam.position.set(0, .6, 8.4); pgCam.lookAt(0, 0, 0);
+
+  const key = new THREE.PointLight(0xffffff, 1.6, 50); key.position.set(5, 6, 7); pgScene.add(key);
+  pgAccent = new THREE.PointLight(TOPICS[0].three, 2.4, 40); pgAccent.position.set(-6, -3, 4); pgScene.add(pgAccent);
+  pgScene.add(new THREE.AmbientLight(0xffffff, .35));
+
+  const grid = new THREE.PolarGridHelper(6, 16, 6, 64, 0x1e1e24, 0x1e1e24);
+  grid.position.y = -3;
+  grid.material.transparent = true; grid.material.opacity = .3;
+  pgScene.add(grid);
+
+  pg.spin = new THREE.Group();
+  pg.spin.rotation.x = .3;
+  pgScene.add(pg.spin);
+
+  function sizePg(){
+    const w = pgStage.clientWidth, h = pgStage.clientHeight;
+    if (!w || !h) return;
+    pgRenderer.setSize(w, h, false);
+    pgCam.aspect = w/h; pgCam.updateProjectionMatrix();
+  }
+  sizePg();
+  addEventListener('resize', sizePg);
+
+  new IntersectionObserver(([e]) => pgActive = e.isIntersecting, { threshold:.05 }).observe(pgStage);
+
+  // Drag to rotate (with inertia)
+  let dragging = false, px = 0, py = 0;
+  pgStage.addEventListener('pointerdown', e => { dragging = true; px = e.clientX; py = e.clientY; });
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    pg.vy = (e.clientX - px) * .0045;
+    pg.vx = (e.clientY - py) * .0045;
+    px = e.clientX; py = e.clientY;
+  });
+  addEventListener('pointerup', () => dragging = false);
+} catch(err){ console.warn('WebGL unavailable:', err); }
+
+/* ---- Topic switching (morph + copy swap) ---- */
+function swapInfo(t){
+  const els = ['#pgTitle', '#pgDesc', '#pgTags', '#pgMeta', '#pgLink'];
+  gsap.timeline()
+    .to(els, { y:-16, opacity:0, duration:.26, stagger:.03, ease:'power2.in' })
+    .add(() => {
+      $('#pgTitle').textContent = t.name;
+      $('#pgDesc').textContent  = t.desc;
+      $('#pgTags').innerHTML    = t.tags.map(x => `<span>${x}</span>`).join('');
+      $('#pgMeta').innerHTML    = `${t.topics} TOPICS <i>//</i> ${t.level.toUpperCase()}`;
+      $('#pgLink').href         = t.url;
+    })
+    .fromTo(els, { y:18, opacity:0 }, { y:0, opacity:1, duration:.5, stagger:.045, ease:'power3.out' });
+}
+
+function setTopic(i, instant = false){
+  if (i === pg.idx) return;
+  pg.idx = i;
+  const t = TOPICS[i];
+
+  $$('.chip').forEach((c, ci) => c.classList.toggle('active', ci === i));
+  $('#pgIndex').textContent = String(i+1).padStart(2,'0');
+  $('#pgHex').textContent   = t.hex;
+  $('#pgDot').style.background = t.hex;
+
+  const col = new THREE.Color(t.three);
+  gsap.to(pgAccent ? pgAccent.color : {}, { r:col.r, g:col.g, b:col.b, duration:.8 });
+
+  if (!instant) swapInfo(t); else {
+    $('#pgTitle').textContent = t.name; $('#pgDesc').textContent = t.desc;
+    $('#pgTags').innerHTML = t.tags.map(x => `<span>${x}</span>`).join('');
+    $('#pgMeta').innerHTML = `${t.topics} TOPICS <i>//</i> ${t.level.toUpperCase()}`;
+    $('#pgLink').href = t.url;
+  }
+
+  if (pg.spin){
+    if (pg.obj){
+      const old = pg.obj;
+      gsap.to(old.scale, { x:.001, y:.001, z:.001, duration:.3, ease:'power2.in', onComplete(){
+        pg.spin.remove(old);
+        old.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
+      }});
+    }
+    const { g, mesh, wire } = buildTopicObject(i);
+    pg.obj = g; pg.mesh = mesh; pg.wire = wire;
+    g.scale.setScalar(.001);
+    pg.spin.add(g);
+    gsap.to(g.scale, { x:1, y:1, z:1, duration:.9, ease:'elastic.out(1,.55)', delay: instant ? 0 : .15 });
+  }
+}
+$$('.chip').forEach(ch => ch.addEventListener('click', () => setTopic(+ch.dataset.i)));
+setTopic(0, true);
+
+/* ---- Cards: 3D tilt, glow-follow, click → open in Lab ---- */
+$$('.card[data-topic]').forEach(card => {
+  const i = +card.dataset.topic;
+  if (finePointer){
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+      gsap.to(card, { rotationY:x*9, rotationX:-y*9, transformPerspective:900, duration:.5, ease:'power2.out' });
+      card.style.setProperty('--mx', ((x+.5)*100)+'%');
+      card.style.setProperty('--my', ((y+.5)*100)+'%');
+    });
+    card.addEventListener('mouseleave', () => gsap.to(card, { rotationX:0, rotationY:0, duration:.7, ease:'power3.out' }));
+  }
+  card.addEventListener('click', () => {
+    setTopic(i);
+    gsap.to(window, { scrollTo:{ y:'#playground', offsetY:0 }, duration:1.1, ease:'power3.inOut' });
+  });
+});
+
+/* ================= SCROLL CHOREOGRAPHY ================= */
+// Hero content drift + fade
+gsap.to('.hero-inner', { yPercent:-10, opacity:.15, ease:'none',
+  scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true } });
+
+// Generic reveals
+$$('[data-reveal]').forEach(el => gsap.from(el, { y:60, opacity:0, duration:1, ease:'power3.out',
+  scrollTrigger:{ trigger:el, start:'top 88%' } }));
+
+// Statement — word-by-word mask reveal
+$$('.stmt-plain, .stmt-acc').forEach(part => {
+  part.innerHTML = part.textContent.trim().split(/\s+/)
+    .map(w => `<span class="w"><span class="wi">${w}</span></span>`).join(' ');
+});
+gsap.from('#statement-text .wi', { yPercent:120, duration:.9, ease:'power4.out', stagger:.016,
+  scrollTrigger:{ trigger:'#statement', start:'top 78%' } });
+
+/* ================= MASTER RENDER LOOP ================= */
+let lastDim = -1;
+function tick(t){
+  requestAnimationFrame(tick);
+
+  // Hero scene — only while visible on screen
+  if (heroRenderer && hero && ring && ring2 && scrollY < innerHeight * 2.6){
+    mx += (tmx - mx) * .05; my += (tmy - my) * .05;
+    const sy = Math.min(scrollY/innerHeight, 1.6);
+    heroCam.position.x = mx * 1.6;
+    heroCam.position.y = -my * 1.1 + sy * .5;
+    heroCam.position.z = 13 + sy * 4;
+    heroCam.lookAt(0, 0, 0);
+    hero.rotation.y += .0035;
+    hero.rotation.x = Math.sin(t * .0003) * .14 + my * .18;
+    hero.position.x = 3.2 + sy * 4.5;
+    hero.position.y = 1.1 - sy * 2.2;
+    ring.rotation.z += .002; ring2.rotation.z -= .0016;
+    sats.forEach(s => { s.userData.a += .012; s.position.set(Math.cos(s.userData.a)*4.7, 0, Math.sin(s.userData.a)*4.7); });
+    floaters.forEach(f => { f.rotation.x += f.userData.r; f.rotation.y += f.userData.r*1.4;
+      f.position.y += Math.sin(t*.001 + f.userData.off)*.003; });
+    const dim = Math.max(.14, 1 - Math.min(scrollY/(innerHeight*1.1), 1) * .9);
+    if (dim !== lastDim){ bgCanvas.style.opacity = dim; lastDim = dim; }
+    heroRenderer.render(heroScene, heroCam);
+  }
+
+  // Lab scene — only while in viewport
+  if (pgRenderer && pg.spin && pgActive){
+    pg.spin.rotation.y += .004 + pg.vy;
+    pg.spin.rotation.x = THREE.MathUtils.clamp(pg.spin.rotation.x + pg.vx, -1.2, 1.2);
+    pg.vx *= .93; pg.vy *= .93;
+    pgRenderer.render(pgScene, pgCam);
+  }
+}
+requestAnimationFrame(tick);
+
+/* ================= FOOTER EXTRAS ================= */
+ $('#year').textContent = new Date().getFullYear();
+const clock = $('#clock');
+const tickClock = () => clock.textContent = new Date().toLocaleTimeString('en-GB');
+tickClock(); setInterval(tickClock, 1000);
+
+addEventListener('load', () => ScrollTrigger.refresh());
+</script>
 </body>
 </html>
