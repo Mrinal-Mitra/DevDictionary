@@ -1,5 +1,12 @@
 # Adding topics
 
+## Source and contribution provenance
+
+Topic articles and code examples must be original or include the source and
+license in the article or in a nearby source comment. Do not copy substantial
+text or code from external documentation, books, articles, or repositories
+without preserving attribution and compatible license terms.
+
 Each standalone technology section has a manifest at `data/topics/<technology-id>/tree.js` and an HTML fragment per lesson. The shell fetches that fragment into the middle of the page, so the URL stays `#/<topic-id>` and the theme/sidebar stay untouched.
 
 Serve the folder over HTTP (for example `python3 -m http.server`); browsers block `fetch()` on `file://`. The landing page is `index.html`; the dictionary shell lives at `dictionary.html`.
